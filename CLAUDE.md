@@ -85,4 +85,6 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 
 **Specific humidity:** stored truth values are non-negative and linear (not log), although upstream docs list the unit as `dex`. Not used by D1-D4.
 
+**Reduced sample files:** if ensemble samples are cut to `Ts`/`ASR`/`OLR`, save them under this repo's gitignored `data/` folder with a distinct name (e.g. `data/<subset>/<method>/predictions_samples_3var.npz`). Never overwrite or add reduced files under `../ThousandWorlds/results/`; keep upstream `_mean` files verbatim for `evaluate.py`.
+
 **Loading predictions (Step 4):** assert that values are finite wherever `field_mask_test` is true.

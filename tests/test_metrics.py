@@ -6,8 +6,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 import thousandworlds as tw
+from scipy.stats import binomtest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import metrics as m  # noqa: E402
 from metrics import classify_regime, f_open, global_mean  # noqa: E402
 
 W = tw.load_latitude_weights()
@@ -95,3 +97,170 @@ def test_regime_rejects_nan():
 def test_regime_rejects_bad_cutoff(cutoff):
     with pytest.raises(ValueError):
         classify_regime([0.5], cutoff=cutoff)
+
+
+# --- D1 ---------------------------------------------------------------------------------
+
+def test_dayside_mean_sees_only_dayside():
+    field = planet(100.0)
+    field[:, 16:48] = 300.0
+    assert m.dayside_mean(field, W) == pytest.approx(300.0)
+    assert global_mean(field, W) == pytest.approx(200.0)
+
+
+def test_dayside_mean_needs_64_longitudes():
+    with pytest.raises(ValueError):
+        m.dayside_mean(np.zeros((32, 32)), W)
+
+
+def test_ts_bias_sign_and_dayside():
+    truth = planet(250.0)
+    emu = truth.copy()
+    emu[:, 16:48] += 4.0  # too warm on the dayside only
+    assert m.ts_bias(emu, truth, W) == (pytest.approx(2.0), pytest.approx(4.0))
+    assert m.ts_bias(truth, emu, W)[0] == pytest.approx(-2.0)
+
+
+def test_shape_mismatch_is_rejected():
+    with pytest.raises(ValueError):
+        m.ts_bias(np.stack([planet(), planet()]), planet(), W)
+
+
+def test_binned_mean_edges_and_empty_bin():
+    means, counts = m.binned_mean([1.0, 3.0, 10.0, 20.0], [0, 5, 10, 30], [0, 10, 20, 30])
+    assert counts.tolist() == [2, 1, 1]
+    assert means.tolist() == [2.0, 10.0, 20.0]
+    means, counts = m.binned_mean([1.0], [5], [0, 10, 20])
+    assert counts.tolist() == [1, 0] and np.isnan(means[1])
+
+
+def test_binned_mean_rejects_out_of_range():
+    with pytest.raises(ValueError):
+        m.binned_mean([1.0], [50], [0, 10])
+
+
+# --- D2 ---------------------------------------------------------------------------------
+
+def test_false_ocean_and_ice_can_cancel_in_delta_f_open():
+    truth, emu = planet(), planet()
+    truth[:, :32] = 300.0
+    emu[:, 16:48] = 300.0
+    assert f_open(emu, W, TF) - f_open(truth, W, TF) == pytest.approx(0.0)
+    false_ocean, false_ice = m.false_ocean_ice(emu, truth, W, TF)
+    assert false_ocean == pytest.approx(0.25) and false_ice == pytest.approx(0.25)
+
+
+def test_confusion_matrix_rows_are_truth():
+    matrix = m.confusion_matrix(["Snowball", "Snowball", "Ice-Free"],
+                                ["Eyeball", "Snowball", "Ice-Free"])
+    assert matrix.tolist() == [[1, 1, 0], [0, 0, 0], [0, 0, 1]]
+    with pytest.raises(ValueError):
+        m.confusion_matrix(["snowball"], ["Snowball"])
+
+
+def test_regime_probabilities():
+    samples = np.array([[0.0, 0.5], [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]])  # (samples, planets)
+    assert m.regime_probabilities(samples).tolist() == [[0.5, 0.25, 0.25], [0.0, 0.25, 0.75]]
+
+
+# --- D3 ---------------------------------------------------------------------------------
+
+def test_radiative_equilibrium_planet():
+    s0, albedo = 1360.0, 0.3
+    asr = planet(s0 / 4 * (1 - albedo))
+    ts = planet((s0 / 4 * (1 - albedo) / m.SIGMA) ** 0.25)  # blackbody, no greenhouse
+    assert m.toa_imbalance(asr, asr, W) == pytest.approx(0.0)
+    assert m.bond_albedo(asr, s0, W) == pytest.approx(albedo)
+    assert m.greenhouse_parameter(asr, ts, W) == pytest.approx(0.0, abs=1e-12)
+
+
+def test_toa_imbalance_sign():
+    assert m.toa_imbalance(planet(240.0), planet(230.0), W) == pytest.approx(10.0)
+
+
+def test_greenhouse_half():
+    ts = planet(300.0)
+    assert m.greenhouse_parameter(planet(0.5 * m.SIGMA * 300.0 ** 4), ts, W) == pytest.approx(0.5)
+
+
+def test_mean_ts4_is_not_mean_ts_to_the_4():
+    ts = planet(100.0)
+    ts[:, 16:48] = 300.0
+    assert m.mean_ts4(ts, W) == pytest.approx((100.0 ** 4 + 300.0 ** 4) / 2)
+    assert m.mean_ts4(ts, W) > global_mean(ts, W) ** 4
+
+
+def test_bond_albedo_rejects_bad_s0():
+    with pytest.raises(ValueError):
+        m.bond_albedo(planet(), 0.0, W)
+
+
+def test_negative_area_fraction():
+    asr = planet(0.0)  # zero is physical (nightside)
+    assert m.negative_area_fraction(asr, W) == 0.0
+    asr[:, :16] = -5.0
+    assert m.negative_area_fraction(asr, W) == pytest.approx(0.25)
+
+
+# --- D4 ---------------------------------------------------------------------------------
+
+def test_yardstick_ratio_of_aggregates():
+    true = np.array([[0.0, 0.0], [10.0, 20.0], [0.0, 30.0]])  # one pair agrees exactly
+    out = m.yardstick(true + 2.0, true)
+    assert out["n_pairs"] == 3
+    assert out["mean_error"] == 2.0
+    assert out["mean_disagreement"] == pytest.approx(40.0 / 3)
+    assert out["mean_ratio"] == pytest.approx(0.15)
+    assert out["median_ratio"] == pytest.approx(0.2)
+
+
+def test_yardstick_drops_incomplete_pairs_and_handles_zero_denominator():
+    true = np.array([[1.0, 1.0], [np.nan, 5.0]])
+    out = m.yardstick(true + 1.0, true)
+    assert out["n_pairs"] == 1 and np.isnan(out["mean_ratio"])
+
+
+# --- Uncertainty ------------------------------------------------------------------------
+
+def test_bootstrap_constant_data_has_zero_width():
+    estimate, low, high, n_valid = m.cluster_bootstrap(
+        np.mean, np.arange(5), np.full(5, 3.0), n_boot=200)
+    assert (estimate, low, high, n_valid) == (3.0, 3.0, 3.0, 200)
+
+
+def test_bootstrap_keeps_pairs_of_one_planet_together():
+    ids = np.repeat(np.arange(20), 2)
+    values = np.tile([-1.0, 1.0], 20)  # every planet averages exactly zero
+    _, low, high, _ = m.cluster_bootstrap(np.mean, ids, values, n_boot=300)
+    assert low == 0.0 and high == 0.0
+    _, low, high, _ = m.cluster_bootstrap(np.mean, np.arange(40), values, n_boot=300)
+    assert low < 0.0 < high  # resampling rows instead would invent uncertainty
+
+
+def test_bootstrap_is_paired():
+    a = np.random.default_rng(1).normal(10, 5, 50)
+    _, low, high, _ = m.cluster_bootstrap(
+        lambda x, y: np.mean(x - y), np.arange(50), a, a - 2.0, n_boot=300)
+    assert low == pytest.approx(2.0) and high == pytest.approx(2.0)
+
+
+def test_bootstrap_matches_standard_error():
+    values = np.random.default_rng(2).normal(0, 1, 400)
+    _, low, high, _ = m.cluster_bootstrap(np.mean, np.arange(400), values, n_boot=3000)
+    assert (high - low) / 2 == pytest.approx(1.96 * values.std() / 20, rel=0.1)
+
+
+def test_bootstrap_rejects_misaligned_arrays():
+    with pytest.raises(ValueError):
+        m.cluster_bootstrap(np.mean, [1, 2], [1.0, 2.0, 3.0])
+
+
+@pytest.mark.parametrize("k, n", [(0, 12), (3, 12), (12, 12), (47, 108)])
+def test_wilson_matches_scipy(k, n):
+    expected = binomtest(k, n).proportion_ci(method="wilson")
+    assert m.wilson_interval(k, n) == pytest.approx((expected.low, expected.high), abs=1e-9)
+
+
+def test_wilson_rejects_empty():
+    with pytest.raises(ValueError):
+        m.wilson_interval(0, 0)
