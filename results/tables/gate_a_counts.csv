@@ -1,0 +1,7 @@
+subset,regime,n_simulations,n_um,n_exocam,n_all,n_any
+multi-partial,Snowball,13,11,2,12,12
+multi-partial,Eyeball,108,63,45,77,79
+multi-partial,Ice-Free,7,1,6,5,7
+multi-complete,Snowball,12,11,1,11,11
+multi-complete,Eyeball,104,62,42,74,76
+multi-complete,Ice-Free,5,1,4,3,5
