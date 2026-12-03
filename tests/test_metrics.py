@@ -264,3 +264,24 @@ def test_wilson_matches_scipy(k, n):
 def test_wilson_rejects_empty():
     with pytest.raises(ValueError):
         m.wilson_interval(0, 0)
+
+
+def test_bin_index_edges_go_up_and_top_edge_stays():
+    assert m.bin_index([100, 220, 279.9, 280, 400], [-np.inf, 220, 280, np.inf]).tolist() == [0, 1, 1, 2, 2]
+    assert m.bin_index([500, 800, 1500], [500, 800, 1100, 1500]).tolist() == [0, 1, 2]
+
+
+def test_nightside_mean_complements_dayside():
+    field = np.random.default_rng(3).normal(250, 20, (32, 64))
+    both = (m.dayside_mean(field, W) + m.nightside_mean(field, W)) / 2
+    assert both == pytest.approx(global_mean(field, W))
+    field[:, 16:48] = 999.0
+    field[:, :16] = field[:, 48:] = 100.0
+    assert m.nightside_mean(field, W) == pytest.approx(100.0)
+
+
+def test_negative_magnitude():
+    asr = planet(10.0)
+    assert m.negative_magnitude(asr, W) == 0.0
+    asr[:, :16] = -8.0  # a quarter of the planet
+    assert m.negative_magnitude(asr, W) == pytest.approx(2.0)

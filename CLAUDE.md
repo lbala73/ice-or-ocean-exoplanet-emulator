@@ -85,6 +85,8 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 
 **Unphysical values:** several emulators predict negative ASR in some grid cells. Do not clip silently; report it under D3.
 
+**Spectral coefficients:** unlike the grid archives, `space="spectral"` ASR/OLR are divided by `F_star`; multiply by it after `tw.to_grid`. Rule 3 applies to grid fields and predictions.
+
 **Specific humidity:** stored truth values are non-negative and linear (not log), although upstream docs list the unit as `dex`. Not used by D1-D4.
 
 **Reduced sample files:** if ensemble samples are cut to `Ts`/`ASR`/`OLR`, save them under this repo's gitignored `data/` folder with a distinct name (e.g. `data/<subset>/<method>/predictions_samples_3var.npz`). Never overwrite or add reduced files under `../ThousandWorlds/results/`; keep upstream `_mean` files verbatim for `evaluate.py`.

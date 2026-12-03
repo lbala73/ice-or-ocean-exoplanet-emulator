@@ -1,0 +1,199 @@
+subset,method,gcm,true_regime,n_true,n_correct,n_all,n_any,status,interval,rate,lo,hi
+multi-partial,conv_decoder,all,Snowball,13,10,12,12,reportable,bootstrap over planet_id,0.769231,0.500000,1.000000
+multi-partial,conv_decoder,exocam,Snowball,2,2,12,12,counts only,,,,
+multi-partial,conv_decoder,um,Snowball,11,8,12,12,reportable,Wilson,0.727273,0.434355,0.902539
+multi-partial,conv_decoder,all,Eyeball,108,106,77,79,reportable,bootstrap over planet_id,0.981481,0.951923,1.000000
+multi-partial,conv_decoder,exocam,Eyeball,45,44,77,79,reportable,Wilson,0.977778,0.884333,0.996066
+multi-partial,conv_decoder,um,Eyeball,63,62,77,79,reportable,Wilson,0.984127,0.915415,0.997193
+multi-partial,conv_decoder,all,Ice-Free,7,4,5,7,counts only,,,,
+multi-partial,conv_decoder,exocam,Ice-Free,6,4,5,7,counts only,,,,
+multi-partial,conv_decoder,um,Ice-Free,1,0,5,7,counts only,,,,
+multi-partial,coord_deeponet,all,Snowball,13,8,12,12,reportable,bootstrap over planet_id,0.615385,0.384615,0.846154
+multi-partial,coord_deeponet,exocam,Snowball,2,2,12,12,counts only,,,,
+multi-partial,coord_deeponet,um,Snowball,11,6,12,12,reportable,Wilson,0.545455,0.280092,0.787287
+multi-partial,coord_deeponet,all,Eyeball,108,103,77,79,reportable,bootstrap over planet_id,0.953704,0.910000,0.990566
+multi-partial,coord_deeponet,exocam,Eyeball,45,42,77,79,reportable,Wilson,0.933333,0.821434,0.977068
+multi-partial,coord_deeponet,um,Eyeball,63,61,77,79,reportable,Wilson,0.968254,0.891435,0.991250
+multi-partial,coord_deeponet,all,Ice-Free,7,6,5,7,counts only,,,,
+multi-partial,coord_deeponet,exocam,Ice-Free,6,5,5,7,counts only,,,,
+multi-partial,coord_deeponet,um,Ice-Free,1,1,5,7,counts only,,,,
+multi-partial,coord_mlp,all,Snowball,13,2,12,12,reportable,bootstrap over planet_id,0.153846,0.000000,0.384615
+multi-partial,coord_mlp,exocam,Snowball,2,0,12,12,counts only,,,,
+multi-partial,coord_mlp,um,Snowball,11,2,12,12,reportable,Wilson,0.181818,0.051368,0.476981
+multi-partial,coord_mlp,all,Eyeball,108,103,77,79,reportable,bootstrap over planet_id,0.953704,0.911504,0.990566
+multi-partial,coord_mlp,exocam,Eyeball,45,42,77,79,reportable,Wilson,0.933333,0.821434,0.977068
+multi-partial,coord_mlp,um,Eyeball,63,61,77,79,reportable,Wilson,0.968254,0.891435,0.991250
+multi-partial,coord_mlp,all,Ice-Free,7,4,5,7,counts only,,,,
+multi-partial,coord_mlp,exocam,Ice-Free,6,3,5,7,counts only,,,,
+multi-partial,coord_mlp,um,Ice-Free,1,1,5,7,counts only,,,,
+multi-partial,gplfr,all,Snowball,13,10,12,12,reportable,bootstrap over planet_id,0.769231,0.500000,1.000000
+multi-partial,gplfr,exocam,Snowball,2,2,12,12,counts only,,,,
+multi-partial,gplfr,um,Snowball,11,8,12,12,reportable,Wilson,0.727273,0.434355,0.902539
+multi-partial,gplfr,all,Eyeball,108,106,77,79,reportable,bootstrap over planet_id,0.981481,0.952381,1.000000
+multi-partial,gplfr,exocam,Eyeball,45,45,77,79,reportable,Wilson,1.000000,0.921348,1.000000
+multi-partial,gplfr,um,Eyeball,63,61,77,79,reportable,Wilson,0.968254,0.891435,0.991250
+multi-partial,gplfr,all,Ice-Free,7,5,5,7,counts only,,,,
+multi-partial,gplfr,exocam,Ice-Free,6,5,5,7,counts only,,,,
+multi-partial,gplfr,um,Ice-Free,1,0,5,7,counts only,,,,
+multi-partial,knn,all,Snowball,13,2,12,12,reportable,bootstrap over planet_id,0.153846,0.000000,0.333333
+multi-partial,knn,exocam,Snowball,2,0,12,12,counts only,,,,
+multi-partial,knn,um,Snowball,11,2,12,12,reportable,Wilson,0.181818,0.051368,0.476981
+multi-partial,knn,all,Eyeball,108,107,77,79,reportable,bootstrap over planet_id,0.990741,0.971154,1.000000
+multi-partial,knn,exocam,Eyeball,45,44,77,79,reportable,Wilson,0.977778,0.884333,0.996066
+multi-partial,knn,um,Eyeball,63,63,77,79,reportable,Wilson,1.000000,0.942529,1.000000
+multi-partial,knn,all,Ice-Free,7,4,5,7,counts only,,,,
+multi-partial,knn,exocam,Ice-Free,6,4,5,7,counts only,,,,
+multi-partial,knn,um,Ice-Free,1,0,5,7,counts only,,,,
+multi-partial,pca_gbt,all,Snowball,13,8,12,12,reportable,bootstrap over planet_id,0.615385,0.333333,0.857143
+multi-partial,pca_gbt,exocam,Snowball,2,2,12,12,counts only,,,,
+multi-partial,pca_gbt,um,Snowball,11,6,12,12,reportable,Wilson,0.545455,0.280092,0.787287
+multi-partial,pca_gbt,all,Eyeball,108,105,77,79,reportable,bootstrap over planet_id,0.972222,0.936364,1.000000
+multi-partial,pca_gbt,exocam,Eyeball,45,44,77,79,reportable,Wilson,0.977778,0.884333,0.996066
+multi-partial,pca_gbt,um,Eyeball,63,61,77,79,reportable,Wilson,0.968254,0.891435,0.991250
+multi-partial,pca_gbt,all,Ice-Free,7,5,5,7,counts only,,,,
+multi-partial,pca_gbt,exocam,Ice-Free,6,5,5,7,counts only,,,,
+multi-partial,pca_gbt,um,Ice-Free,1,0,5,7,counts only,,,,
+multi-partial,pca_mlp,all,Snowball,13,9,12,12,reportable,bootstrap over planet_id,0.692308,0.416667,0.928571
+multi-partial,pca_mlp,exocam,Snowball,2,2,12,12,counts only,,,,
+multi-partial,pca_mlp,um,Snowball,11,7,12,12,reportable,Wilson,0.636364,0.353801,0.848335
+multi-partial,pca_mlp,all,Eyeball,108,106,77,79,reportable,bootstrap over planet_id,0.981481,0.952381,1.000000
+multi-partial,pca_mlp,exocam,Eyeball,45,45,77,79,reportable,Wilson,1.000000,0.921348,1.000000
+multi-partial,pca_mlp,um,Eyeball,63,61,77,79,reportable,Wilson,0.968254,0.891435,0.991250
+multi-partial,pca_mlp,all,Ice-Free,7,5,5,7,counts only,,,,
+multi-partial,pca_mlp,exocam,Ice-Free,6,4,5,7,counts only,,,,
+multi-partial,pca_mlp,um,Ice-Free,1,1,5,7,counts only,,,,
+multi-partial,pca_ridge,all,Snowball,13,5,12,12,reportable,bootstrap over planet_id,0.384615,0.083333,0.666667
+multi-partial,pca_ridge,exocam,Snowball,2,2,12,12,counts only,,,,
+multi-partial,pca_ridge,um,Snowball,11,3,12,12,reportable,Wilson,0.272727,0.097461,0.565645
+multi-partial,pca_ridge,all,Eyeball,108,106,77,79,reportable,bootstrap over planet_id,0.981481,0.951923,1.000000
+multi-partial,pca_ridge,exocam,Eyeball,45,45,77,79,reportable,Wilson,1.000000,0.921348,1.000000
+multi-partial,pca_ridge,um,Eyeball,63,61,77,79,reportable,Wilson,0.968254,0.891435,0.991250
+multi-partial,pca_ridge,all,Ice-Free,7,3,5,7,counts only,,,,
+multi-partial,pca_ridge,exocam,Ice-Free,6,3,5,7,counts only,,,,
+multi-partial,pca_ridge,um,Ice-Free,1,0,5,7,counts only,,,,
+multi-partial,sfno,all,Snowball,13,8,12,12,reportable,bootstrap over planet_id,0.615385,0.333333,0.857143
+multi-partial,sfno,exocam,Snowball,2,2,12,12,counts only,,,,
+multi-partial,sfno,um,Snowball,11,6,12,12,reportable,Wilson,0.545455,0.280092,0.787287
+multi-partial,sfno,all,Eyeball,108,102,77,79,reportable,bootstrap over planet_id,0.944444,0.898148,0.981651
+multi-partial,sfno,exocam,Eyeball,45,42,77,79,reportable,Wilson,0.933333,0.821434,0.977068
+multi-partial,sfno,um,Eyeball,63,60,77,79,reportable,Wilson,0.952381,0.869090,0.983674
+multi-partial,sfno,all,Ice-Free,7,6,5,7,counts only,,,,
+multi-partial,sfno,exocam,Ice-Free,6,5,5,7,counts only,,,,
+multi-partial,sfno,um,Ice-Free,1,1,5,7,counts only,,,,
+multi-partial,train_mean,all,Snowball,13,0,12,12,reportable,bootstrap over planet_id,0.000000,0.000000,0.000000
+multi-partial,train_mean,exocam,Snowball,2,0,12,12,counts only,,,,
+multi-partial,train_mean,um,Snowball,11,0,12,12,reportable,Wilson,0.000000,0.000000,0.258833
+multi-partial,train_mean,all,Eyeball,108,108,77,79,reportable,bootstrap over planet_id,1.000000,1.000000,1.000000
+multi-partial,train_mean,exocam,Eyeball,45,45,77,79,reportable,Wilson,1.000000,0.921348,1.000000
+multi-partial,train_mean,um,Eyeball,63,63,77,79,reportable,Wilson,1.000000,0.942529,1.000000
+multi-partial,train_mean,all,Ice-Free,7,0,5,7,counts only,,,,
+multi-partial,train_mean,exocam,Ice-Free,6,0,5,7,counts only,,,,
+multi-partial,train_mean,um,Ice-Free,1,0,5,7,counts only,,,,
+multi-complete,conv_decoder,all,Snowball,12,2,11,11,reportable,bootstrap over planet_id,0.166667,0.000000,0.416667
+multi-complete,conv_decoder,exocam,Snowball,1,0,11,11,counts only,,,,
+multi-complete,conv_decoder,um,Snowball,11,2,11,11,reportable,Wilson,0.181818,0.051368,0.476981
+multi-complete,conv_decoder,all,Eyeball,104,103,74,76,reportable,bootstrap over planet_id,0.990385,0.969388,1.000000
+multi-complete,conv_decoder,exocam,Eyeball,42,42,74,76,reportable,Wilson,1.000000,0.916201,1.000000
+multi-complete,conv_decoder,um,Eyeball,62,61,74,76,reportable,Wilson,0.983871,0.914133,0.997147
+multi-complete,conv_decoder,all,Ice-Free,5,3,3,5,counts only,,,,
+multi-complete,conv_decoder,exocam,Ice-Free,4,3,3,5,counts only,,,,
+multi-complete,conv_decoder,um,Ice-Free,1,0,3,5,counts only,,,,
+multi-complete,coord_deeponet,all,Snowball,12,10,11,11,reportable,bootstrap over planet_id,0.833333,0.583333,1.000000
+multi-complete,coord_deeponet,exocam,Snowball,1,1,11,11,counts only,,,,
+multi-complete,coord_deeponet,um,Snowball,11,9,11,11,reportable,Wilson,0.818182,0.523019,0.948632
+multi-complete,coord_deeponet,all,Eyeball,104,100,74,76,reportable,bootstrap over planet_id,0.961538,0.919192,0.990909
+multi-complete,coord_deeponet,exocam,Eyeball,42,42,74,76,reportable,Wilson,1.000000,0.916201,1.000000
+multi-complete,coord_deeponet,um,Eyeball,62,58,74,76,reportable,Wilson,0.935484,0.845525,0.974627
+multi-complete,coord_deeponet,all,Ice-Free,5,4,3,5,counts only,,,,
+multi-complete,coord_deeponet,exocam,Ice-Free,4,4,3,5,counts only,,,,
+multi-complete,coord_deeponet,um,Ice-Free,1,0,3,5,counts only,,,,
+multi-complete,coord_mlp,all,Snowball,12,3,11,11,reportable,bootstrap over planet_id,0.250000,0.000000,0.461667
+multi-complete,coord_mlp,exocam,Snowball,1,0,11,11,counts only,,,,
+multi-complete,coord_mlp,um,Snowball,11,3,11,11,reportable,Wilson,0.272727,0.097461,0.565645
+multi-complete,coord_mlp,all,Eyeball,104,99,74,76,reportable,bootstrap over planet_id,0.951923,0.904255,0.990385
+multi-complete,coord_mlp,exocam,Eyeball,42,41,74,76,reportable,Wilson,0.976190,0.876788,0.995785
+multi-complete,coord_mlp,um,Eyeball,62,58,74,76,reportable,Wilson,0.935484,0.845525,0.974627
+multi-complete,coord_mlp,all,Ice-Free,5,5,3,5,counts only,,,,
+multi-complete,coord_mlp,exocam,Ice-Free,4,4,3,5,counts only,,,,
+multi-complete,coord_mlp,um,Ice-Free,1,1,3,5,counts only,,,,
+multi-complete,knn,all,Snowball,12,3,11,11,reportable,bootstrap over planet_id,0.250000,0.000000,0.538462
+multi-complete,knn,exocam,Snowball,1,1,11,11,counts only,,,,
+multi-complete,knn,um,Snowball,11,2,11,11,reportable,Wilson,0.181818,0.051368,0.476981
+multi-complete,knn,all,Eyeball,104,103,74,76,reportable,bootstrap over planet_id,0.990385,0.970000,1.000000
+multi-complete,knn,exocam,Eyeball,42,41,74,76,reportable,Wilson,0.976190,0.876788,0.995785
+multi-complete,knn,um,Eyeball,62,62,74,76,reportable,Wilson,1.000000,0.941656,1.000000
+multi-complete,knn,all,Ice-Free,5,1,3,5,counts only,,,,
+multi-complete,knn,exocam,Ice-Free,4,1,3,5,counts only,,,,
+multi-complete,knn,um,Ice-Free,1,0,3,5,counts only,,,,
+multi-complete,pca_gbt,all,Snowball,12,7,11,11,reportable,bootstrap over planet_id,0.583333,0.272727,0.846154
+multi-complete,pca_gbt,exocam,Snowball,1,1,11,11,counts only,,,,
+multi-complete,pca_gbt,um,Snowball,11,6,11,11,reportable,Wilson,0.545455,0.280092,0.787287
+multi-complete,pca_gbt,all,Eyeball,104,102,74,76,reportable,bootstrap over planet_id,0.980769,0.950000,1.000000
+multi-complete,pca_gbt,exocam,Eyeball,42,42,74,76,reportable,Wilson,1.000000,0.916201,1.000000
+multi-complete,pca_gbt,um,Eyeball,62,60,74,76,reportable,Wilson,0.967742,0.889795,0.991109
+multi-complete,pca_gbt,all,Ice-Free,5,3,3,5,counts only,,,,
+multi-complete,pca_gbt,exocam,Ice-Free,4,3,3,5,counts only,,,,
+multi-complete,pca_gbt,um,Ice-Free,1,0,3,5,counts only,,,,
+multi-complete,pca_mlp,all,Snowball,12,9,11,11,reportable,bootstrap over planet_id,0.750000,0.454545,1.000000
+multi-complete,pca_mlp,exocam,Snowball,1,1,11,11,counts only,,,,
+multi-complete,pca_mlp,um,Snowball,11,8,11,11,reportable,Wilson,0.727273,0.434355,0.902539
+multi-complete,pca_mlp,all,Eyeball,104,99,74,76,reportable,bootstrap over planet_id,0.951923,0.906250,0.990196
+multi-complete,pca_mlp,exocam,Eyeball,42,40,74,76,reportable,Wilson,0.952381,0.842101,0.986842
+multi-complete,pca_mlp,um,Eyeball,62,59,74,76,reportable,Wilson,0.951613,0.867120,0.983408
+multi-complete,pca_mlp,all,Ice-Free,5,4,3,5,counts only,,,,
+multi-complete,pca_mlp,exocam,Ice-Free,4,4,3,5,counts only,,,,
+multi-complete,pca_mlp,um,Ice-Free,1,0,3,5,counts only,,,,
+multi-complete,pca_ridge,all,Snowball,12,4,11,11,reportable,bootstrap over planet_id,0.333333,0.000000,0.642857
+multi-complete,pca_ridge,exocam,Snowball,1,1,11,11,counts only,,,,
+multi-complete,pca_ridge,um,Snowball,11,3,11,11,reportable,Wilson,0.272727,0.097461,0.565645
+multi-complete,pca_ridge,all,Eyeball,104,102,74,76,reportable,bootstrap over planet_id,0.980769,0.950000,1.000000
+multi-complete,pca_ridge,exocam,Eyeball,42,42,74,76,reportable,Wilson,1.000000,0.916201,1.000000
+multi-complete,pca_ridge,um,Eyeball,62,60,74,76,reportable,Wilson,0.967742,0.889795,0.991109
+multi-complete,pca_ridge,all,Ice-Free,5,3,3,5,counts only,,,,
+multi-complete,pca_ridge,exocam,Ice-Free,4,3,3,5,counts only,,,,
+multi-complete,pca_ridge,um,Ice-Free,1,0,3,5,counts only,,,,
+multi-complete,sfno,all,Snowball,12,7,11,11,reportable,bootstrap over planet_id,0.583333,0.272727,0.846154
+multi-complete,sfno,exocam,Snowball,1,1,11,11,counts only,,,,
+multi-complete,sfno,um,Snowball,11,6,11,11,reportable,Wilson,0.545455,0.280092,0.787287
+multi-complete,sfno,all,Eyeball,104,102,74,76,reportable,bootstrap over planet_id,0.980769,0.950000,1.000000
+multi-complete,sfno,exocam,Eyeball,42,42,74,76,reportable,Wilson,1.000000,0.916201,1.000000
+multi-complete,sfno,um,Eyeball,62,60,74,76,reportable,Wilson,0.967742,0.889795,0.991109
+multi-complete,sfno,all,Ice-Free,5,3,3,5,counts only,,,,
+multi-complete,sfno,exocam,Ice-Free,4,3,3,5,counts only,,,,
+multi-complete,sfno,um,Ice-Free,1,0,3,5,counts only,,,,
+multi-complete,train_mean,all,Snowball,12,0,11,11,reportable,bootstrap over planet_id,0.000000,0.000000,0.000000
+multi-complete,train_mean,exocam,Snowball,1,0,11,11,counts only,,,,
+multi-complete,train_mean,um,Snowball,11,0,11,11,reportable,Wilson,0.000000,0.000000,0.258833
+multi-complete,train_mean,all,Eyeball,104,104,74,76,reportable,bootstrap over planet_id,1.000000,1.000000,1.000000
+multi-complete,train_mean,exocam,Eyeball,42,42,74,76,reportable,Wilson,1.000000,0.916201,1.000000
+multi-complete,train_mean,um,Eyeball,62,62,74,76,reportable,Wilson,1.000000,0.941656,1.000000
+multi-complete,train_mean,all,Ice-Free,5,0,3,5,counts only,,,,
+multi-complete,train_mean,exocam,Ice-Free,4,0,3,5,counts only,,,,
+multi-complete,train_mean,um,Ice-Free,1,0,3,5,counts only,,,,
+single-complete,conv_decoder,um,Snowball,11,10,11,11,reportable,Wilson,0.909091,0.622642,0.983768
+single-complete,conv_decoder,um,Eyeball,62,59,62,62,reportable,Wilson,0.951613,0.867120,0.983408
+single-complete,conv_decoder,um,Ice-Free,1,0,1,1,counts only,,,,
+single-complete,coord_deeponet,um,Snowball,11,9,11,11,reportable,Wilson,0.818182,0.523019,0.948632
+single-complete,coord_deeponet,um,Eyeball,62,60,62,62,reportable,Wilson,0.967742,0.889795,0.991109
+single-complete,coord_deeponet,um,Ice-Free,1,0,1,1,counts only,,,,
+single-complete,coord_mlp,um,Snowball,11,6,11,11,reportable,Wilson,0.545455,0.280092,0.787287
+single-complete,coord_mlp,um,Eyeball,62,60,62,62,reportable,Wilson,0.967742,0.889795,0.991109
+single-complete,coord_mlp,um,Ice-Free,1,0,1,1,counts only,,,,
+single-complete,knn,um,Snowball,11,5,11,11,reportable,Wilson,0.454545,0.212713,0.719908
+single-complete,knn,um,Eyeball,62,60,62,62,reportable,Wilson,0.967742,0.889795,0.991109
+single-complete,knn,um,Ice-Free,1,0,1,1,counts only,,,,
+single-complete,pca_gbt,um,Snowball,11,9,11,11,reportable,Wilson,0.818182,0.523019,0.948632
+single-complete,pca_gbt,um,Eyeball,62,62,62,62,reportable,Wilson,1.000000,0.941656,1.000000
+single-complete,pca_gbt,um,Ice-Free,1,0,1,1,counts only,,,,
+single-complete,pca_mlp,um,Snowball,11,7,11,11,reportable,Wilson,0.636364,0.353801,0.848335
+single-complete,pca_mlp,um,Eyeball,62,60,62,62,reportable,Wilson,0.967742,0.889795,0.991109
+single-complete,pca_mlp,um,Ice-Free,1,1,1,1,counts only,,,,
+single-complete,pca_ridge,um,Snowball,11,6,11,11,reportable,Wilson,0.545455,0.280092,0.787287
+single-complete,pca_ridge,um,Eyeball,62,62,62,62,reportable,Wilson,1.000000,0.941656,1.000000
+single-complete,pca_ridge,um,Ice-Free,1,0,1,1,counts only,,,,
+single-complete,sfno,um,Snowball,11,7,11,11,reportable,Wilson,0.636364,0.353801,0.848335
+single-complete,sfno,um,Eyeball,62,60,62,62,reportable,Wilson,0.967742,0.889795,0.991109
+single-complete,sfno,um,Ice-Free,1,1,1,1,counts only,,,,
+single-complete,train_mean,um,Snowball,11,0,11,11,reportable,Wilson,0.000000,0.000000,0.258833
+single-complete,train_mean,um,Eyeball,62,62,62,62,reportable,Wilson,1.000000,0.941656,1.000000
+single-complete,train_mean,um,Ice-Free,1,0,1,1,counts only,,,,

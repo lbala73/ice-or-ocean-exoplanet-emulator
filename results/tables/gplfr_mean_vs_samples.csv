@@ -1,0 +1,4 @@
+subset,gcm,n_simulations,mean_abs_f_open_difference,max_abs_f_open_difference,mae_f_open_mean_map,mae_f_open_sample_avg,n_regime_differs,n_correct_mean_map,n_correct_most_likely,mean_abs_greenhouse_difference
+multi-partial,all,128,0.027676,0.156366,0.067273,0.076797,11,121,114,0.008200
+multi-partial,exocam,53,0.030579,0.156366,0.057589,0.077715,4,52,48,0.007259
+multi-partial,um,75,0.025624,0.150959,0.074117,0.076149,7,69,66,0.008790

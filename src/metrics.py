@@ -63,11 +63,31 @@ def dayside_mean(field, w):
     return global_mean(field[..., DAYSIDE], w)
 
 
+def nightside_mean(field, w):
+    """Area-weighted mean over the permanent nightside (the other 32 of 64 columns)."""
+    field = np.asarray(field)
+    if field.shape[-1] != 64:
+        raise ValueError("expected 64 longitude columns")
+    return global_mean(np.delete(field, np.arange(64)[DAYSIDE], axis=-1), w)
+
+
 def ts_bias(ts_emu, ts_gcm, w):
     """(global, dayside) area-weighted emulator-minus-GCM temperature difference [K]."""
     ts_emu, ts_gcm = _same_shape(ts_emu, ts_gcm)
     difference = ts_emu - ts_gcm
     return global_mean(difference, w), dayside_mean(difference, w)
+
+
+def bin_index(key, edges):
+    """Bin number of each value. Bins are [low, high); the last also includes its upper edge."""
+    key, edges = np.asarray(key, dtype=np.float64), np.asarray(edges, dtype=np.float64)
+    if not np.isfinite(key).all():
+        raise ValueError("key must be finite")
+    if not (np.diff(edges) > 0).all():
+        raise ValueError("edges must increase")
+    if key.min() < edges[0] or key.max() > edges[-1]:
+        raise ValueError("key falls outside the bin edges")
+    return np.minimum(np.searchsorted(edges, key, side="right") - 1, edges.size - 2)
 
 
 def binned_mean(values, key, edges):
@@ -77,13 +97,9 @@ def binned_mean(values, key, edges):
     """
     values, key = _same_shape(values, key)
     edges = np.asarray(edges, dtype=np.float64)
-    if not (np.isfinite(values).all() and np.isfinite(key).all()):
-        raise ValueError("values and key must be finite")
-    if not (np.diff(edges) > 0).all():
-        raise ValueError("edges must increase")
-    if key.min() < edges[0] or key.max() > edges[-1]:
-        raise ValueError("key falls outside the bin edges")
-    index = np.minimum(np.searchsorted(edges, key, side="right") - 1, edges.size - 2)
+    if not np.isfinite(values).all():
+        raise ValueError("values must be finite")
+    index = bin_index(key, edges)
     counts = np.bincount(index, minlength=edges.size - 1)
     sums = np.bincount(index, weights=values, minlength=edges.size - 1)
     means = np.divide(sums, counts, out=np.full(sums.shape, np.nan), where=counts > 0)
@@ -155,6 +171,12 @@ def negative_area_fraction(field, w):
     if not np.isfinite(field).all():
         raise ValueError("field has non-finite values")
     return global_mean(field < 0, w)
+
+
+def negative_magnitude(field, w):
+    """Global mean of the negative part, as a positive number: mean of max(-field, 0)."""
+    field = np.asarray(field, dtype=np.float64)
+    return global_mean(np.maximum(-field, 0.0), w)
 
 
 # --- D4: inter-GCM yardstick ------------------------------------------------------------
