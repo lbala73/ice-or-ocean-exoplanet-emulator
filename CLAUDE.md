@@ -13,6 +13,8 @@ Audit the physical and habitability-relevant fidelity of the released machine-le
 
 ## Core Diagnostics (All Using Upstream Latitude Weights `w`)
 - **D1 — Conditional Ts bias:** Area-weighted `(Ts_emu - Ts_GCM)` globally and on the dayside (substellar) hemisphere, binned by true global-mean `Ts` and instellation `S0`.
+  - Bins, fixed from true data before any emulator result (`results/tables/d1_bin_counts.csv`): `Ts` `<220`, `220-250`, `250-280`, `>=280 K`; `S0` `500-800`, `800-1100`, `1100-1500 W m^-2`. A value on an edge goes in the upper bin (1500 stays in the top `S0` bin).
+  - A bin, or a per-GCM part of one, with `< 10` unique planets is descriptive only: report count and mean bias, draw no conclusion.
 - **D2 — Open-ocean fraction & regimes:** `f_open = sum_lat((w / sum(w)) * mean_lon(Ts > Tf))`. Report continuous `Delta f_open` first, then 3x3 regime confusion matrices (Snowball `<1%`, Eyeball `1–99%`, Ice-Free `>99%`) reporting both false ocean and false ice. Primary `Tf = 271.35 K` (seawater), sensitivity `273.15 K` (freshwater) and `5%/95%` cutoffs.
 - **D3 — Cross-variable consistency:** From fluxes in W m^-2, compute TOA imbalance (`<ASR> - <OLR>`, in W m^-2), plus two dimensionless quantities: Bond albedo (`1 - <ASR> / (S0/4)`) and greenhouse parameter (`1 - <OLR> / (sigma * <Ts^4>)`, `sigma = scipy.constants.Stefan_Boltzmann`), comparing emulators to true GCMs.
 - **D4 — Inter-GCM yardstick:** On `shared_planets` (64 entries = 32 UM/ExoCAM pairs in `multi-partial`; 62 = 31 pairs in `multi-complete`), compute the ratio of emulator error to UM-vs-ExoCAM disagreement for D1–D3. Form the ratio of aggregates over pairs (e.g. `MAE_emu / MAE_UM-ExoCAM`), never a mean of per-pair ratios, since a pair's disagreement can be zero. Always report numerator and denominator too. The mean-based (`MAE`) ratio is primary; also report the median-based ratio (median absolute error / median absolute disagreement) and the per-pair values, because single pairs can differ greatly (e.g. `planet_id` 24). This differs from upstream `relative_rmse`, which averages per-pair ratios.
@@ -86,5 +88,7 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 **Specific humidity:** stored truth values are non-negative and linear (not log), although upstream docs list the unit as `dex`. Not used by D1-D4.
 
 **Reduced sample files:** if ensemble samples are cut to `Ts`/`ASR`/`OLR`, save them under this repo's gitignored `data/` folder with a distinct name (e.g. `data/<subset>/<method>/predictions_samples_3var.npz`). Never overwrite or add reduced files under `../ThousandWorlds/results/`; keep upstream `_mean` files verbatim for `evaluate.py`.
+
+**Downloading missing archives:** no temporary `.tar.gz` may be left behind. Prefer streaming the archive without saving it. If `hf_hub_download` is used, delete that archive from `%USERPROFILE%\.cache\huggingface\hub\` (the snapshot entry and any blob it points to) once its checks pass, and delete any temporary full sample file after slicing. Remove only files that the run itself created, and report free disk space before and after.
 
 **Loading predictions (Step 4):** assert that values are finite wherever `field_mask_test` is true.
