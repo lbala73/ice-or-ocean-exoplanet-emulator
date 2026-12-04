@@ -95,5 +95,3 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 **Downloading missing archives:** no temporary `.tar.gz` may be left behind. Prefer streaming the archive without saving it. If `hf_hub_download` is used, delete that archive from `%USERPROFILE%\.cache\huggingface\hub\` (the snapshot entry and any blob it points to) once its checks pass, and delete any temporary full sample file after slicing. Remove only files that the run itself created, and report free disk space before and after.
 
 **Loading predictions (Step 4):** assert that values are finite wherever `field_mask_test` is true.
-
-**Git commits:** Never add `Co-Authored-By:` trailers (or any AI co-author attribution) to commit messages; commits must list only the repository author. A local `.git/hooks/commit-msg` hook also strips Claude/Anthropic `Co-Authored-By:` lines automatically.

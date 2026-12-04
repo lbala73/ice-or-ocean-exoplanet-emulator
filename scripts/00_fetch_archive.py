@@ -36,6 +36,7 @@ MEANS = {"predictions_mean.npz": "standard",
          "predictions_shared_planets_mean.npz": "shared_planets"}
 
 
+# Free disk space in decimal gigabytes.
 def free_gb():
     return shutil.disk_usage(PROJECT).free / 1e9
 
@@ -60,6 +61,7 @@ def slice_samples(source, target):
     """Cut a (samples, sims, fields, lat, lon) file to FIELDS, reading one sample at a time."""
     with np.load(source, allow_pickle=False) as npz:
         ids, names = npz["simulation_id"], [tw.public_name(n) for n in npz["field_names"].tolist()]
+    # Find Ts, ASR and OLR by name; their positions differ between subsets.
     columns = [names.index(f) for f in FIELDS]
     with zipfile.ZipFile(source) as archive, archive.open("predictions.npy") as f:
         version = np.lib.format.read_magic(f)
@@ -68,6 +70,7 @@ def slice_samples(source, target):
         shape, fortran, dtype = read(f)
         assert not fortran and len(shape) == 5, f"unexpected array layout {shape}"
         size = int(np.prod(shape[1:])) * dtype.itemsize
+        # Every sample (possible climate) is kept; only the other variables are discarded.
         out = np.empty((shape[0], shape[1], len(columns), *shape[3:]), dtype=dtype)
         for k in range(shape[0]):
             buffer = f.read(size)
@@ -81,6 +84,7 @@ def extract(stream, subset, method, staging):
     """Walk the tar stream once; save mean files and cut-down samples into `staging`."""
     prefix = f"results/models/{subset}/{method}/"
     found = []
+    # "r|gz" reads the archive strictly front to back, so it never has to be saved.
     with tarfile.open(fileobj=stream, mode="r|gz") as tar:
         for member in tar:
             if not member.isfile():
@@ -139,6 +143,8 @@ def main(subset, method):
     print(f"Free disk before: {free_gb():.2f} GB")
     assert free_gb() > 5.0, "need at least 5 GB free"
 
+    # Pinned to the same dataset release as the official downloader, with its published
+    # checksum (a fingerprint that changes if even one byte differs).
     url = hf_hub_url(tw.HF_REPO_ID, f"archives/{archive}", repo_type="dataset",
                      revision=tw.HF_REVISION)
     with urllib.request.urlopen(url + ".sha256", timeout=60) as response:
@@ -161,6 +167,7 @@ def main(subset, method):
 
     # A failed check keeps the staged files, so they can be examined without re-downloading.
     check(subset, method, staging, found)
+    # All checks passed: move the files to their final places without overwriting anything.
     sample_dir.mkdir(parents=True, exist_ok=True)
     for filename in found:
         if filename in MEANS:

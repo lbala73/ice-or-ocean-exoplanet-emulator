@@ -33,6 +33,9 @@ def per_simulation(subset, w):
     table.insert(0, "subset", subset)
     table["S0_Wm2"] = b.meta_test["stellar_flux"]
 
+    # Climate of each simulated planet: area-weighted mean surface temperature, the fraction
+    # of surface above the seawater freezing point (a stand-in for open ocean), and from that
+    # fraction one of three regimes: Snowball, Eyeball (partly open) or Ice-Free.
     ts = b.Y_test[:, col["surface_temperature"]]
     assert b.field_mask_test[:, col["surface_temperature"]].all(), "Ts missing"
     table["Ts_mean_K"] = global_mean(ts, w)
@@ -45,6 +48,8 @@ def per_simulation(subset, w):
         means = np.full(len(table), np.nan)
         means[ok] = global_mean(b.Y_test[ok, col[name]], w)
         table[f"{name}_mean_Wm2"] = means
+    # Top-of-atmosphere energy imbalance: positive means the planet is still gaining energy.
+    # A fully equilibrated climate simulation would give zero.
     table["toa_imbalance_Wm2"] = table["asr_mean_Wm2"] - table["olr_mean_Wm2"]
     return table
 
@@ -59,6 +64,8 @@ def gate_a_counts(table):
                "n_simulations": int(is_regime.sum())}
         for gcm in ("um", "exocam"):
             row[f"n_{gcm}"] = int((is_regime & (table["gcm_label"] == gcm)).sum())
+        # A planet run by two GCMs can be classified differently by each. n_all counts planets in
+        # this regime in every run (strict); n_any counts planets in it in at least one run.
         row["n_all"] = int(by_planet.all().sum())
         row["n_any"] = int(by_planet.any().sum())
         rows.append(row)
@@ -68,6 +75,8 @@ def gate_a_counts(table):
 def gate_a_decision(counts):
     """Apply the three-tier rule to the Snowball row."""
     snow = next(r for r in counts if r["regime"] == SNOWBALL)
+    # Enough Snowball planets are needed before a percentage means anything. This rule was
+    # fixed in METHODS.md before the counts were run.
     if snow["n_all"] >= MIN_N:
         tier = "report per-regime rates"
     elif snow["n_any"] >= MIN_N:
@@ -82,6 +91,7 @@ def gate_a_decision(counts):
 
 def shared_disagreements(table):
     """Planets run by both UM and ExoCAM, and whether the two put them in the same regime."""
+    # One row per planet with a column per GCM; planets run by only one GCM drop out.
     both = table.pivot(index="planet_id", columns="gcm_label",
                        values=["regime", "f_open_proxy", "Ts_mean_K"]).dropna()
     both.columns = [f"{value}_{gcm}" for value, gcm in both.columns]
@@ -105,6 +115,7 @@ def toa_floor(table):
 
 
 def main():
+    # Weights proportional to the surface area of each latitude row.
     w = tw.load_latitude_weights()
     sims, counts, decisions, disagreements, floor = [], [], [], [], []
     for subset in SUBSETS:

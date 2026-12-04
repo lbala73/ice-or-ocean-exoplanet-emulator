@@ -29,6 +29,8 @@ def bin_labels(edges):
 
 
 def main():
+    # For each test set, count how many true climates fall in each temperature bin and each
+    # stellar-flux bin, to see which bins hold enough planets to support a conclusion.
     w = tw.load_latitude_weights()
     rows = []
     for subset in tw.BENCHMARK_SUBSETS:
@@ -40,9 +42,12 @@ def main():
         for variable, edges in BINS.items():
             x = values[variable]
             assert x.min() >= edges[0] and x.max() <= edges[-1], f"{variable} outside bins"
+            # Bin number of each simulation; a value on an edge goes to the upper bin.
             index = np.minimum(np.searchsorted(edges, x, side="right") - 1, len(edges) - 2)
             for i, label in enumerate(bin_labels(edges)):
                 inside = b.meta_test[index == i]
+                # Planets, not simulations, are the independent cases; UM and ExoCAM counts show
+                # whether a bin is dominated by one model.
                 rows.append({"subset": subset, "variable": variable, "bin": label,
                              "n_simulations": len(inside),
                              "n_planets": inside["planet_id"].nunique(),

@@ -1,4 +1,4 @@
-"""Step 3: audit the released emulator predictions on each standard test set.
+"""Step 4: audit the released emulator predictions on each standard test set.
 
 First Gate B: reproduce the released seed-0 RMSEs with the official scorer. If it fails,
 the script stops and no diagnostic is written. Then D1-D3 for every method with a
@@ -26,7 +26,10 @@ DATA = UPSTREAM / "dataset"
 MODELS = UPSTREAM / "results" / "models"
 TABLES = PROJECT / "results" / "tables"
 
+# Freezing points [K] of seawater (primary) and fresh water (sensitivity check).
 TF_PRIMARY, TF_FRESH = 271.35, 273.15
+# CUTOFF: open-ocean fraction below which a planet is a Snowball (above 1 - CUTOFF,
+# Ice-Free). MIN_N: fewest cases for a percentage or interval. N_BOOT: bootstrap repeats.
 CUTOFF = 0.01
 MIN_N = 10
 N_BOOT = 10_000
@@ -45,6 +48,8 @@ def save(frame, name):
 def gate_b():
     """Score GPLFR (mean file) and PCA-MLP with upstream evaluate.py against saved values."""
     rows = []
+    # If our scoring reproduces the published errors, the files, test order and units are
+    # being read correctly. RMSE = root-mean-square error.
     for method, filename in (("gplfr", "predictions_mean.npz"), ("pca_mlp", "predictions.npz")):
         folder = MODELS / "multi-partial" / method
         reference = json.loads((folder / "metrics_standard.json").read_text())["rmse"]["per_variable"]
@@ -106,6 +111,8 @@ def per_simulation(subset, method, s, pred, w):
                         "planet_id": meta["planet_id"].to_numpy(),
                         "gcm": meta["gcm_label"].to_numpy(), "S0": s0,
                         "Ts_true": m.global_mean(ts_t, w)})
+    # D1: emulator minus GCM surface temperature [K]; positive means the emulator is too warm.
+    # The planets keep one face to the star, so dayside and nightside are reported separately.
     row["bias_global"], row["bias_dayside"] = m.ts_bias(ts_e, ts_t, w)
     row["bias_nightside"] = m.nightside_mean(ts_e.astype(float) - ts_t, w)
 
@@ -114,9 +121,15 @@ def per_simulation(subset, method, s, pred, w):
         row[f"f_open_emu_{tag}"] = m.f_open(ts_e, w, tf)
         row[f"delta_f_open_{tag}"] = row[f"f_open_emu_{tag}"] - row[f"f_open_true_{tag}"]
         row[f"false_ocean_{tag}"], row[f"false_ice_{tag}"] = m.false_ocean_ice(ts_e, ts_t, w, tf)
+    # Regime of each planet according to the GCM and according to the emulator.
     row["regime_true"] = m.classify_regime(row["f_open_true_sea"], CUTOFF)
     row["regime_emu"] = m.classify_regime(row["f_open_emu_sea"], CUTOFF)
 
+    # D3: are the emulator's temperature and radiation maps physically consistent?
+    #   toa        absorbed starlight minus emitted heat; near zero for an equilibrium climate
+    #   albedo     fraction of incoming starlight reflected back to space
+    #   greenhouse fraction of surface thermal emission that does not escape to space
+    #   neg_*      physically impossible negative radiation: area, size and worst grid cell
     # D3 needs both fluxes; simulations lacking either stay NaN.
     ok = mask["asr"] & mask["olr"]
     for tag, maps in (("true", truth), ("emu", pred)):
@@ -154,6 +167,9 @@ def t21_reference(subset, s, w):
     ok = s["mask"]["asr"]
     j = b.field_names.index("asr")
     f_star = s["meta"]["stellar_flux"].to_numpy(dtype=float)[ok, None, None]
+    # Many emulators work with a smoothed (spherical-harmonic, T21) form of each map, which
+    # itself dips below zero near the sharp day-night edge. Applying it to the true maps
+    # shows how much negative ASR that smoothing alone explains.
     rebuilt = np.asarray(tw.to_grid(b.Y_test[ok, j:j + 1]), dtype=float)[:, 0] * f_star
     error = np.abs(rebuilt - s["truth"]["asr"][ok])
     assert error.mean() < 5.0, "T21 reconstruction does not match the grid truth in W m^-2"
@@ -181,6 +197,8 @@ def mean_with_ci(group, columns):
             warnings.simplefilter("ignore", RuntimeWarning)
             return np.nanmean(values, axis=0)
 
+    # Bootstrap: redraw the planets at random, with repeats, many times and see how much the
+    # mean varies. All runs of one planet are drawn together because they are not independent.
     estimate, low, high, _ = m.cluster_bootstrap(
         statistic, group["planet_id"].to_numpy(), group[columns].to_numpy(float), n_boot=N_BOOT)
     out = {}
@@ -190,6 +208,8 @@ def mean_with_ci(group, columns):
 
 
 def d1_summary(table):
+    """D1 rows for one method: pooled and per GCM, overall and in each fixed bin."""
+    # D1: mean temperature bias overall, by true global-mean Ts and by stellar flux S0.
     columns = ["bias_global", "bias_dayside", "bias_nightside", "bias_global_abs"]
     rows = []
     for gcm, part in gcm_groups(table):
@@ -211,6 +231,9 @@ def d1_summary(table):
 
 
 def d2_summary(table):
+    """D2 open-ocean proxy errors for one method, pooled and per GCM."""
+    # D2: change in open-ocean fraction, plus area wrongly made ocean or wrongly made ice
+    # (these can cancel in the net change). Repeated for both freezing points.
     columns = [f"{name}_{tag}" for tag in ("sea", "fresh")
                for name in ("delta_f_open", "false_ocean", "false_ice")]
     columns += ["delta_f_open_sea_abs", "delta_f_open_fresh_abs"]
@@ -219,6 +242,8 @@ def d2_summary(table):
 
 
 def d3_summary(table):
+    """D3 energy-budget consistency for one method, pooled and per GCM."""
+    # D3: average imbalance, errors against the GCM and unphysical negative radiation.
     columns = ["toa_true", "toa_emu", "toa_abs_emu", "toa_error", "toa_abs_error",
                "albedo_error", "albedo_abs_error", "greenhouse_error", "greenhouse_abs_error",
                "neg_asr_area_emu", "neg_olr_area_emu", "neg_asr_flux_emu"]
@@ -234,8 +259,10 @@ def d3_summary(table):
 
 
 def confusion_rows(table):
+    """Regime confusion matrix in long (one row per cell) form."""
     rows = []
     for gcm, part in gcm_groups(table):
+        # Counts of true regime (rows) against emulated regime (columns).
         matrix = m.confusion_matrix(part["regime_true"], part["regime_emu"])
         for i, true in enumerate(m.REGIMES):
             for j, predicted in enumerate(m.REGIMES):
@@ -265,6 +292,8 @@ def rate_rows(table, subset):
             if enough:
                 label = "reportable" if not gated or n_all >= MIN_N else "exploratory"
                 row.update(status=label, rate=correct / n)
+                # Pooled rates can include a planet twice (two GCMs), so they use the planet bootstrap;
+                # within one GCM each planet appears once, so the Wilson interval for a proportion applies.
                 if gcm == "all":
                     hit = (inside["regime_emu"] == regime).to_numpy(float)
                     _, lo, hi, _ = m.cluster_bootstrap(
@@ -313,6 +342,8 @@ def mean_vs_samples(path, s, table, w):
         names = [tw.public_name(n) for n in npz["field_names"].tolist()]
     # Columns are looked up by name: the reduced files hold only three fields.
     j_ts, j_olr = names.index("surface_temperature"), names.index("olr")
+    # A probabilistic emulator gives 64 possible climates. Thresholds and Ts^4 are nonlinear,
+    # so "average the maps, then diagnose" differs from "diagnose each, then average".
     fractions, greenhouse = {"sea": [], "fresh": []}, []
     for sample in iter_samples(path):
         ts = sample[:, j_ts]
@@ -337,6 +368,7 @@ def mean_vs_samples(path, s, table, w):
 
 
 def difference_summary(samples):
+    """How much the mean map and the samples disagree, and which is closer to the GCM."""
     rows = []
     for gcm, part in gcm_groups(samples):
         diff = (part["f_open_mean_map_sea"] - part["f_open_sample_avg_sea"]).abs()
@@ -357,6 +389,7 @@ def main():
     print("Gate B: released seed-0 RMSE, multi-partial standard")
     gate_b()
 
+    # Weights proportional to the surface area of each latitude row.
     w = tw.load_latitude_weights()
     per_sim, d1, d2, d3, confusion, rates, inventory = [], [], [], [], [], [], []
     samples, sample_summary, reference = [], [], []
@@ -382,6 +415,7 @@ def main():
             d3 += [{**tag, **row} for row in d3_summary(table)]
             confusion += [{**tag, **row} for row in confusion_rows(table)]
             rates += [{**tag, **row} for row in rate_rows(table, subset)]
+            # Only probabilistic methods ship a mean file next to their samples.
             if (folder / "predictions_mean.npz").exists():  # probabilistic method
                 ensemble = sample_file(subset, method)
                 assert ensemble is not None, f"no sample file for {subset}/{method}"

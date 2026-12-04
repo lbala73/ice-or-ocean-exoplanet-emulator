@@ -285,3 +285,14 @@ def test_negative_magnitude():
     assert m.negative_magnitude(asr, W) == 0.0
     asr[:, :16] = -8.0  # a quarter of the planet
     assert m.negative_magnitude(asr, W) == pytest.approx(2.0)
+
+
+def test_bond_albedo_rejects_broadcastable_s0():
+    maps = np.stack([planet(), planet()])
+    with pytest.raises(ValueError):
+        m.bond_albedo(maps, np.array([[1000.0], [1200.0]]), W)
+
+
+def test_mean_ts4_rejects_non_positive_temperature():
+    with pytest.raises(ValueError):
+        m.mean_ts4(-planet() - 1.0, W)

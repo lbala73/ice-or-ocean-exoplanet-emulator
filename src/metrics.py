@@ -151,12 +151,18 @@ def bond_albedo(asr, s0, w):
     s0 = np.asarray(s0, dtype=np.float64)
     if not (np.isfinite(s0).all() and (s0 > 0).all()):
         raise ValueError("s0 must be positive")
-    return 1.0 - global_mean(asr, w) / (s0 / 4.0)
+    mean_asr = global_mean(asr, w)
+    if s0.ndim and s0.shape != mean_asr.shape:  # one S0 per map, or a single shared value
+        raise ValueError(f"s0 shape {s0.shape} does not match the maps {mean_asr.shape}")
+    return 1.0 - mean_asr / (s0 / 4.0)
 
 
 def mean_ts4(ts, w):
-    """<Ts^4>. For an ensemble, call on the samples and then average over the sample axis."""
-    return global_mean(np.asarray(ts, dtype=np.float64) ** 4, w)
+    """Area mean of Ts^4 for each map (ts in K). Leading axes, such as samples, are kept."""
+    ts = np.asarray(ts, dtype=np.float64)
+    if (ts <= 0).any():  # an even power would hide a negative temperature
+        raise ValueError("ts must be positive kelvin")
+    return global_mean(ts ** 4, w)
 
 
 def greenhouse_parameter(olr, ts, w):
