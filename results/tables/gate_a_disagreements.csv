@@ -1,0 +1,5 @@
+planet_id,subset,regime_exocam,regime_um,f_open_proxy_exocam,f_open_proxy_um,Ts_mean_K_exocam,Ts_mean_K_um
+24,multi-partial,Ice-Free,Eyeball,1.000000,0.187573,334.325159,243.374828
+299,multi-partial,Ice-Free,Eyeball,1.000000,0.674019,295.158380,280.488713
+24,multi-complete,Ice-Free,Eyeball,1.000000,0.187573,334.325159,243.374828
+299,multi-complete,Ice-Free,Eyeball,1.000000,0.674019,295.158380,280.488713

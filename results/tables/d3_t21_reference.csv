@@ -1,0 +1,4 @@
+subset,n_simulations,mean_abs_reconstruction_error,neg_asr_area,neg_asr_flux,median_min_asr,worst_min_asr
+multi-partial,122,1.647598,0.250430,0.236847,-3.977243,-7.697553
+multi-complete,121,1.647962,0.250407,0.236690,-3.956775,-7.697553
+single-complete,74,1.587519,0.250317,0.232902,-3.876984,-7.697553

@@ -7,3 +7,6 @@ data/
 *.nc
 *.h5
 .DS_Store
+.claude/
+# Private notes
+notes/

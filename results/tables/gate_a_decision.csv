@@ -1,0 +1,3 @@
+subset,n_all,n_any,decision,um_snowball_rate_allowed,exocam_snowball_rate_allowed,shared_pairs,pairs_with_different_regime
+multi-partial,12,12,report per-regime rates,True,False,32,2
+multi-complete,11,11,report per-regime rates,True,False,31,2

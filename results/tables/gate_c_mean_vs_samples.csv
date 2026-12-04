@@ -1,0 +1,5 @@
+subset,method,sea,sea_lo,sea_hi,fresh,fresh_lo,fresh_hi,verdict,direction
+multi-partial,gplfr,-0.009524,-0.016401,-0.002600,-0.010529,-0.017440,-0.003804,holds,below
+multi-partial,ppca_icm,-0.004537,-0.009935,0.000828,-0.004507,-0.009294,0.000277,not found,
+multi-complete,gplfr,-0.007846,-0.015463,0.000357,-0.007290,-0.014421,0.000301,not found,
+multi-complete,ppca_icm,-0.003932,-0.008932,0.000712,-0.003542,-0.008116,0.000781,not found,

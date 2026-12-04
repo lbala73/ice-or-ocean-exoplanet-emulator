@@ -1,0 +1,7 @@
+method,variable,released,recomputed,difference,passed
+gplfr,surface_temperature,9.826776,9.826776,0.000000,True
+gplfr,asr,22.542969,22.542969,0.000000,True
+gplfr,olr,16.022093,16.022093,0.000000,True
+pca_mlp,surface_temperature,12.399310,12.399310,0.000000,True
+pca_mlp,asr,26.906115,26.906115,0.000000,True
+pca_mlp,olr,19.072319,19.072319,0.000000,True

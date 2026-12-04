@@ -1,0 +1,13 @@
+subset,method,gcm,n_simulations,mean_abs_f_open_difference,max_abs_f_open_difference,mae_f_open_mean_map,mae_f_open_sample_avg,n_regime_differs,n_correct_mean_map,n_correct_most_likely,mean_abs_greenhouse_difference
+multi-partial,gplfr,all,128,0.027676,0.156366,0.067273,0.076797,11,121,114,0.008200
+multi-partial,gplfr,exocam,53,0.030579,0.156366,0.057589,0.077715,4,52,48,0.007259
+multi-partial,gplfr,um,75,0.025624,0.150959,0.074117,0.076149,7,69,66,0.008790
+multi-partial,ppca_icm,all,128,0.020720,0.121412,0.064775,0.069312,8,120,114,0.006597
+multi-partial,ppca_icm,exocam,53,0.021913,0.117362,0.060752,0.069901,2,49,49,0.005809
+multi-partial,ppca_icm,um,75,0.019877,0.121412,0.067618,0.068895,6,71,65,0.007091
+multi-complete,gplfr,all,121,0.029298,0.184999,0.066506,0.074352,9,114,109,0.009969
+multi-complete,gplfr,exocam,47,0.034622,0.144154,0.072321,0.083469,1,46,45,0.009397
+multi-complete,gplfr,um,74,0.025917,0.184999,0.062813,0.068562,8,68,64,0.010332
+multi-complete,ppca_icm,all,121,0.019938,0.105013,0.072534,0.076467,9,113,106,0.006590
+multi-complete,ppca_icm,exocam,47,0.017601,0.086783,0.082178,0.088123,2,44,42,0.005797
+multi-complete,ppca_icm,um,74,0.021423,0.105013,0.066410,0.069064,7,69,64,0.007094
