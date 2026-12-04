@@ -70,9 +70,9 @@ def gate_b():
 
 # --- Per-simulation diagnostics ---------------------------------------------------------
 
-def load_truth(subset):
+def load_truth(subset, protocol="standard"):
     """True Ts, ASR, OLR maps and their masks for one test set (other fields are dropped)."""
-    b = tw.load(subset, data_dir=DATA)
+    b = tw.load(subset, protocol, data_dir=DATA)
     cols = [b.field_names.index(name) for name in FIELDS]
     truth = {name: b.Y_test[:, j].copy() for name, j in zip(FIELDS, cols)}
     mask = {name: b.field_mask_test[:, j].copy() for name, j in zip(FIELDS, cols)}
