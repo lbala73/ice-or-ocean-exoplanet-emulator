@@ -2,6 +2,8 @@
 
 A diagnostic audit of machine-learning climate emulators for tidally locked exoplanets.
 
+Luis Antonio Bala · Independent Researcher
+
 [ThousandWorlds](https://arxiv.org/abs/2606.18338) (Stevenson et al., 2026) is a benchmark in which
 emulators learn to reproduce the output of 3-D climate models (GCMs). It scores them mainly on map
 accuracy. This repository asks whether the released baseline predictions also get the things a
@@ -137,6 +139,7 @@ embedded timestamps even when the figure is unchanged.
 
 ## Credits and licence
 
+- **Citing this work:** see [`CITATION.cff`](CITATION.cff).
 - **Benchmark:** Stevenson et al. (2026), *ThousandWorlds*, arXiv:2606.18338. The dataset
   ([doi:10.57967/hf/8695](https://doi.org/10.57967/hf/8695)) is licensed CC BY 4.0 and the benchmark
   code is MIT. Tables and figures here are derived from that dataset and its released predictions.

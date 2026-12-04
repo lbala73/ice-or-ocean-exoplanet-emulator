@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below, and cite the ThousandWorlds benchmark too."
+title: "Ice Worlds or Ocean Worlds? A diagnostic audit of machine-learning climate emulators for tidally locked exoplanets"
+type: software
+authors:
+  - family-names: "Bala"
+    given-names: "Luis Antonio"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/lbala73/ice-or-ocean"
+license:
+  - MIT
+  - CC-BY-4.0
+references:
+  - type: article
+    title: "ThousandWorlds"
+    authors:
+      - name: "Stevenson et al."
+    year: 2026
+    url: "https://arxiv.org/abs/2606.18338"
