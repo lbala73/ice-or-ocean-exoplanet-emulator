@@ -18,6 +18,7 @@ Audit the physical and habitability-relevant fidelity of the released machine-le
 - **D2 — Open-ocean fraction & regimes:** `f_open = sum_lat((w / sum(w)) * mean_lon(Ts > Tf))`. Report continuous `Delta f_open` first, then 3x3 regime confusion matrices (Snowball `<1%`, Eyeball `1–99%`, Ice-Free `>99%`) reporting both false ocean and false ice. Primary `Tf = 271.35 K` (seawater), sensitivity `273.15 K` (freshwater) and `5%/95%` cutoffs.
 - **D3 — Cross-variable consistency:** From fluxes in W m^-2, compute TOA imbalance (`<ASR> - <OLR>`, in W m^-2), plus two dimensionless quantities: Bond albedo (`1 - <ASR> / (S0/4)`) and greenhouse parameter (`1 - <OLR> / (sigma * <Ts^4>)`, `sigma = scipy.constants.Stefan_Boltzmann`), comparing emulators to true GCMs.
 - **D4 — Inter-GCM yardstick:** On `shared_planets` (64 entries = 32 UM/ExoCAM pairs in `multi-partial`; 62 = 31 pairs in `multi-complete`), compute the ratio of emulator error to UM-vs-ExoCAM disagreement for D1–D3. Form the ratio of aggregates over pairs (e.g. `MAE_emu / MAE_UM-ExoCAM`), never a mean of per-pair ratios, since a pair's disagreement can be zero. Always report numerator and denominator too. The mean-based (`MAE`) ratio is primary; also report the median-based ratio (median absolute error / median absolute disagreement) and the per-pair values, because single pairs can differ greatly (e.g. `planet_id` 24). This differs from upstream `relative_rmse`, which averages per-pair ratios.
+- **Ensemble calibration (secondary check, added after the D1–D4 results):** for `GPLFR` and `PPCA-ICM`, the share of test simulations whose true value lies inside the central 50/80/90 % interval of the 64 samples (`inside_central_interval`), for global, dayside and nightside mean `Ts` and `f_open` (271.35 K), with a bootstrap over `planet_id`. Compare with `expected_interval_coverage`, not the nominal level: a perfectly calibrated 64-sample ensemble is expected to give about 48.5/77.5/87.2 %. Interval ends count as inside; tied values (`f_open` of 0 or 1) make the reference approximate there. Coverage alone does not separate bias from too little spread.
 - **GCM confounding:** in the test sets, true Snowballs are mostly UM and Ice-Free planets mostly ExoCAM (`results/tables/gate_a_counts.csv`). Report D1 and D2 per GCM as well as pooled.
 - **Dropped:** Do NOT implement post-hoc ASR/OLR rescaling (it does not affect `Ts`).
 
@@ -39,17 +40,21 @@ Audit the physical and habitability-relevant fidelity of the released machine-le
 - **Statistics:** Bootstrap over `planet_id` (never grid cells or raw rows), so UM and ExoCAM runs of the same planet are resampled together; use paired bootstrap for model comparisons. Wilson intervals for proportions assume independent trials, so apply them only to one row per `planet_id` (e.g. within a single GCM).
 
 ## Workflow Order (Work One Script at a Time)
+- `scripts/00_fetch_archive.py` — Only when an archive is missing: stream it, verify, keep the `_mean` files and 3-variable sample cuts.
 1. `scripts/01_inspect_data.py` — Print keys, shapes, masks, weights sum, and flux normalization factor.
 2. `scripts/02_check_truth.py` — Audit true GCMs (Gate A + true TOA imbalance floor).
+   - `scripts/02b_bin_counts.py` — Count true test planets per D1 bin, before any emulator result.
 3. `src/metrics.py` + `tests/test_metrics.py` — Implement D1–D4 + bootstrap; pass `pytest`.
 4. `scripts/03_audit_models.py` — Pass Gate B, then run D1–D3 across all released baselines.
 5. `scripts/04_shared_planets.py` — Run D4 on `shared_planets`.
-6. `scripts/05_sensitivity.py` & `scripts/06_make_figures.py` — Run Gate C and plot from saved CSVs.
+6. `scripts/05_sensitivity.py` & `scripts/06_make_figures.py` — Run Gate C and paired comparisons; plot the core figures from saved CSVs.
+7. `scripts/07_extra_figure_data.py` & `scripts/08_extra_figures.py` — Write data for the extra figures (including ensemble calibration), then plot talk and supplementary figures from CSVs.
 
 ## Verified Dataset Notes (from `scripts/01_inspect_data.py`; rerun it for full output)
 
 **Paths and loading**
 - Upstream checkout: `../ThousandWorlds` (`thousandworlds` 2.0.0, editable install in `.venv`).
+- Figures also need `cmcrameri` (2.0.2, Crameri's scientific colour maps); the shared look is in `src/plotstyle.py`.
 - `tw.load(subset, protocol, data_dir=...)`; protocols are `standard` and `shared_planets` (multi subsets only).
 - Bundle attributes: `X_train`, `X_test`, `Y_train`, `Y_test`, `field_mask_train`, `field_mask_test`, `train_ids`, `test_ids`, `field_names`, `raw_field_names`, `input_names`, `meta_train`, `meta_test`, `space`, `subset`, `protocol`.
 
@@ -95,3 +100,17 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 **Downloading missing archives:** no temporary `.tar.gz` may be left behind. Prefer streaming the archive without saving it. If `hf_hub_download` is used, delete that archive from `%USERPROFILE%\.cache\huggingface\hub\` (the snapshot entry and any blob it points to) once its checks pass, and delete any temporary full sample file after slicing. Remove only files that the run itself created, and report free disk space before and after.
 
 **Loading predictions (Step 4):** assert that values are finite wherever `field_mask_test` is true.
+
+## References for the abstract and paper
+
+Checked against the publisher page or search result unless marked otherwise.
+
+- **Benchmark:** Stevenson et al. (2026), arXiv:2606.18338 (matches the upstream README).
+- **THAI dry cases** (general background): Turbet et al. (2022), PSJ 3, 211, doi:10.3847/PSJ/ac6cf0.
+- **THAI moist cases** (cite for `planet_id` 299, CO2-rich Hab 2): Sergeev et al. (2022), PSJ 3, 212, doi:10.3847/PSJ/ac6cf2.
+- **Greenhouse effect:** Raval & Ramanathan (1989), Nature 342, 758-761, doi:10.1038/342758a0.
+- **Eyeball climate:** Pierrehumbert (2011), ApJL 726, L8, doi:10.1088/2041-8205/726/1/L8.
+- **Constraints in neural emulators:** Beucler et al. (2021), Phys. Rev. Lett. 126, 098302, doi:10.1103/PhysRevLett.126.098302. It shows that unconstrained networks can violate conservation laws; it does not show that linear-basis models preserve them.
+- **Colour maps:** Crameri et al. (2020), Nature Communications, doi:10.1038/s41467-020-19160-7.
+
+**Verify before submitting (not yet checked):** the title and article number of Crameri et al.; Wilson (1927) for the score interval; Field & Welsh (2007) or Cameron et al. (2008) for the cluster bootstrap; Okabe & Ito for the line colours.

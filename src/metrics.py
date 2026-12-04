@@ -245,3 +245,34 @@ def wilson_interval(successes, n, z=1.959963984540054):
     centre = (p + z ** 2 / (2 * n)) / denominator
     half = z * np.sqrt(p * (1 - p) / n + z ** 2 / (4 * n ** 2)) / denominator
     return max(0.0, centre - half), min(1.0, centre + half)
+
+
+# --- Ensemble calibration ----------------------------------------------------------------
+
+def inside_central_interval(samples, truth, level):
+    """True where `truth` lies in the central `level` interval of the samples (first axis).
+
+    The interval ends count as inside. Averaged over planets this is the coverage, which
+    for a well-calibrated ensemble is close to `level`.
+    """
+    samples, truth = np.asarray(samples, dtype=np.float64), np.asarray(truth, dtype=np.float64)
+    if samples.shape[1:] != truth.shape:
+        raise ValueError("samples must be shaped (samples, *truth.shape)")
+    if not (np.isfinite(samples).all() and np.isfinite(truth).all()):
+        raise ValueError("samples and truth must be finite")
+    if not 0.0 < level < 1.0:
+        raise ValueError("level must be between 0 and 1")
+    low, high = np.quantile(samples, [(1 - level) / 2, (1 + level) / 2], axis=0)
+    return (truth >= low) & (truth <= high)
+
+
+def expected_interval_coverage(n_samples, level):
+    """Coverage a PERFECTLY calibrated ensemble reaches with `inside_central_interval`.
+
+    With a finite number of samples the interpolated quantiles are slightly too narrow:
+    the expectation is level * (n - 1) / (n + 1), not level. Exact for uniformly distributed
+    values, a close approximation for other smooth distributions; not for tied values.
+    """
+    if n_samples < 2 or not 0.0 < level < 1.0:
+        raise ValueError("need at least 2 samples and a level between 0 and 1")
+    return level * (n_samples - 1) / (n_samples + 1)

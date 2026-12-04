@@ -296,3 +296,27 @@ def test_bond_albedo_rejects_broadcastable_s0():
 def test_mean_ts4_rejects_non_positive_temperature():
     with pytest.raises(ValueError):
         m.mean_ts4(-planet() - 1.0, W)
+
+
+def test_inside_central_interval_known_quantiles():
+    samples = np.tile(np.arange(101.0)[:, None], (1, 4))  # 5 % and 95 % points are 5 and 95
+    inside = m.inside_central_interval(samples, np.array([50.0, 5.0, 4.9, 99.0]), 0.9)
+    assert inside.tolist() == [True, True, False, False]
+
+
+def test_inside_central_interval_matches_level_for_calibrated_ensemble():
+    rng = np.random.default_rng(1)
+    inside = m.inside_central_interval(rng.normal(size=(2000, 4000)), rng.normal(size=4000), 0.8)
+    assert inside.mean() == pytest.approx(0.8, abs=0.03)
+
+
+def test_inside_central_interval_rejects_bad_shape():
+    with pytest.raises(ValueError):
+        m.inside_central_interval(np.zeros((10, 3)), np.zeros(4), 0.9)
+
+
+@pytest.mark.parametrize("level", [0.5, 0.8, 0.9])
+def test_expected_coverage_matches_simulated_perfect_ensemble(level):
+    rng = np.random.default_rng(2)
+    inside = m.inside_central_interval(rng.random((16, 100_000)), rng.random(100_000), level)
+    assert inside.mean() == pytest.approx(m.expected_interval_coverage(16, level), abs=0.005)
