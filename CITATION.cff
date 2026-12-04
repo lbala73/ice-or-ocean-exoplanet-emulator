@@ -6,7 +6,7 @@ authors:
   - family-names: "Bala"
     given-names: "Luis Antonio"
     affiliation: "Independent Researcher"
-repository-code: "https://github.com/lbala73/ice-or-ocean"
+repository-code: "https://github.com/lbala73/ice-or-ocean-exoplanet-emulator"
 license:
   - MIT
   - CC-BY-4.0

@@ -67,7 +67,7 @@ The scripts expect the benchmark to be checked out **next to** this repository:
 ```
 some-folder/
 ├── ThousandWorlds/      the benchmark (code, dataset, released predictions)
-└── ice-or-ocean/        this repository (any folder name works)
+└── ice-or-ocean-exoplanet-emulator/   this repository (any folder name works)
 ```
 
 Starting inside `some-folder/`:
@@ -76,8 +76,8 @@ Starting inside `some-folder/`:
 git clone https://github.com/astroautomata/ThousandWorlds.git
 git -C ThousandWorlds checkout 4b4fe292d06d26f2ed936b41876ef5ce4ced5971
 
-git clone https://github.com/lbala73/ice-or-ocean.git
-cd ice-or-ocean
+git clone https://github.com/lbala73/ice-or-ocean-exoplanet-emulator.git
+cd ice-or-ocean-exoplanet-emulator
 python -m venv .venv
 ```
 
