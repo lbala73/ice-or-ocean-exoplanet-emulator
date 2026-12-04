@@ -277,7 +277,7 @@ def rate_rows(table, subset):
     return rows
 
 
-# --- GPLFR: mean prediction against its 64 samples --------------------------------------
+# --- Probabilistic methods: mean prediction against the 64 samples --------------------------------------
 
 def iter_samples(path):
     """Yield one sample (simulations, fields, lat, lon) at a time; the file is too big to hold."""
@@ -294,20 +294,32 @@ def iter_samples(path):
             yield np.frombuffer(buffer, dtype=dtype).reshape(shape[1:])
 
 
-def gplfr_mean_vs_samples(subset, s, table, w):
+def sample_file(subset, method):
+    """Local Ts/ASR/OLR cut of the ensemble if present, else the full upstream file.
+
+    Only call this for probabilistic methods: for the others predictions.npz is one sample.
+    """
+    for path in (PROJECT / "data" / subset / method / "predictions_samples_3var.npz",
+                 MODELS / subset / method / "predictions.npz"):
+        if path.exists():
+            return path
+    return None
+
+
+def mean_vs_samples(path, s, table, w):
     """Per simulation: nonlinear diagnostics from the mean map against the sample average."""
-    path = MODELS / subset / "gplfr" / "predictions.npz"
     with np.load(path, allow_pickle=False) as npz:
         assert np.array_equal(npz["simulation_id"], s["ids"])
-        assert npz["field_names"].tolist() in (s["names"], s["raw_names"])
-    j_ts, _, j_olr = s["cols"]
+        names = [tw.public_name(n) for n in npz["field_names"].tolist()]
+    # Columns are looked up by name: the reduced files hold only three fields.
+    j_ts, j_olr = names.index("surface_temperature"), names.index("olr")
     fractions, greenhouse = {"sea": [], "fresh": []}, []
     for sample in iter_samples(path):
         ts = sample[:, j_ts]
         for tag, tf in (("sea", TF_PRIMARY), ("fresh", TF_FRESH)):
             fractions[tag].append(m.f_open(ts, w, tf))
         greenhouse.append(m.greenhouse_parameter(sample[:, j_olr], ts, w))  # per sample
-    out = table[["subset", "simulation_id", "planet_id", "gcm", "regime_true",
+    out = table[["subset", "method", "simulation_id", "planet_id", "gcm", "regime_true",
                  "regime_emu"]].rename(columns={"regime_emu": "regime_from_mean"})
     out["n_samples"] = len(greenhouse)
     for tag in ("sea", "fresh"):
@@ -324,13 +336,13 @@ def gplfr_mean_vs_samples(subset, s, table, w):
     return out
 
 
-def gplfr_difference_summary(samples):
+def difference_summary(samples):
     rows = []
     for gcm, part in gcm_groups(samples):
         diff = (part["f_open_mean_map_sea"] - part["f_open_sample_avg_sea"]).abs()
         green = (part["greenhouse_mean_map"] - part["greenhouse_samples"]).abs()
         rows.append({
-            "subset": part["subset"].iat[0], "gcm": gcm, "n_simulations": len(part),
+            "subset": part["subset"].iat[0], "method": part["method"].iat[0], "gcm": gcm, "n_simulations": len(part),
             "mean_abs_f_open_difference": diff.mean(), "max_abs_f_open_difference": diff.max(),
             "mae_f_open_mean_map": (part["f_open_mean_map_sea"] - part["f_open_true_sea"]).abs().mean(),
             "mae_f_open_sample_avg": (part["f_open_sample_avg_sea"] - part["f_open_true_sea"]).abs().mean(),
@@ -357,7 +369,8 @@ def main():
             path = point_prediction_file(folder)
             inventory.append({"subset": subset, "method": method, "audited": path.exists(),
                               "point_file": path.name if path.exists() else "",
-                              "has_samples": (folder / "predictions_mean.npz").exists()})
+                              "has_samples": (folder / "predictions_mean.npz").exists()
+                              and sample_file(subset, method) is not None})
             if not path.exists():
                 continue
             print(f"{subset} / {method}", flush=True)
@@ -369,10 +382,12 @@ def main():
             d3 += [{**tag, **row} for row in d3_summary(table)]
             confusion += [{**tag, **row} for row in confusion_rows(table)]
             rates += [{**tag, **row} for row in rate_rows(table, subset)]
-            if method == "gplfr" and (folder / "predictions.npz").exists():
-                frame = gplfr_mean_vs_samples(subset, s, table, w)
+            if (folder / "predictions_mean.npz").exists():  # probabilistic method
+                ensemble = sample_file(subset, method)
+                assert ensemble is not None, f"no sample file for {subset}/{method}"
+                frame = mean_vs_samples(ensemble, s, table, w)
                 samples.append(frame)
-                sample_summary += gplfr_difference_summary(frame)
+                sample_summary += difference_summary(frame)
 
     print("\nTables")
     save(pd.DataFrame(inventory), "methods_audited.csv")
@@ -384,8 +399,8 @@ def main():
     save(pd.DataFrame(d3), "d3_consistency.csv")
     save(pd.DataFrame(reference), "d3_t21_reference.csv")
     if samples:
-        save(pd.concat(samples, ignore_index=True), "gplfr_mean_vs_samples_per_sim.csv")
-        save(pd.DataFrame(sample_summary), "gplfr_mean_vs_samples.csv")
+        save(pd.concat(samples, ignore_index=True), "mean_vs_samples_per_sim.csv")
+        save(pd.DataFrame(sample_summary), "mean_vs_samples.csv")
 
 
 if __name__ == "__main__":

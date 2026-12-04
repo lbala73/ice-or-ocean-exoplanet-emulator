@@ -76,8 +76,9 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 **Predictions** (`../ThousandWorlds/results/models/<subset>/<method>/`)
 - Keys `predictions` `(M, planets, fields, 32, 64)`, `simulation_id`, `field_names` (public names). IDs match test order in every file present.
 - Files: `predictions.npz`, `predictions_shared_planets.npz`. GPLFR has `M = 64` there, plus `predictions_mean.npz` and `predictions_shared_planets_mean.npz` (`M = 1`).
-- Present: the 9 deterministic methods on all subsets, and GPLFR on `multi-partial`.
-- Not downloaded: GPLFR on `multi-complete` and `single-complete`; PPCA-ICM on all subsets. Do not run a bare `tw.download_baselines()`; pass `archives=[...]`.
+- Present: all 11 methods on `multi-partial` and `multi-complete`; the 9 deterministic ones on `single-complete`.
+- Full 64-sample files exist upstream only for GPLFR `multi-partial`. For PPCA-ICM (both multi subsets) and GPLFR `multi-complete`, only `_mean` files are upstream; their samples are `Ts`/`ASR`/`OLR` cuts in `data/` (fetched by `scripts/00_fetch_archive.py`, checksum and RMSE verified).
+- Not downloaded: GPLFR and PPCA-ICM on `single-complete`. Do not run a bare `tw.download_baselines()`; pass `archives=[...]`.
 
 **GPLFR:** the main comparison uses the `_mean` files, like the deterministic baselines and upstream point metrics. As a secondary check, use the 64 samples for expected `f_open`, regime probabilities and `<Ts^4>`-based quantities (these are nonlinear, so the two differ).
 
