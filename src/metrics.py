@@ -71,6 +71,12 @@ def nightside_mean(field, w):
     return global_mean(np.delete(field, np.arange(64)[DAYSIDE], axis=-1), w)
 
 
+def night_minus_day(field, w):
+    """Nightside mean minus dayside mean. On an error field (emulator - GCM) a positive value
+    means the emulator is more warm-biased at night than by day."""
+    return nightside_mean(field, w) - dayside_mean(field, w)
+
+
 def ts_bias(ts_emu, ts_gcm, w):
     """(global, dayside) area-weighted emulator-minus-GCM temperature difference [K]."""
     ts_emu, ts_gcm = _same_shape(ts_emu, ts_gcm)

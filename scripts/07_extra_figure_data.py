@@ -5,6 +5,7 @@
   example_maps.csv      true and emulated Ts for one planet of each regime
   ensemble_coverage.csv how often the truth lies inside the 64-sample ranges (GPLFR, PPCA-ICM)
   released_rmse.csv     the released seed-0 Ts RMSE of every method
+  day_night_contrast.csv nightside minus dayside Ts bias, pooled and per GCM
 
 f_open is a surface-temperature threshold proxy; the benchmark has no sea-ice variable.
 """
@@ -78,6 +79,33 @@ def error_maps_and_profiles(w, lat, lon):
             profiles.append(pd.DataFrame({**tag, "lon": lon, "error_K": estimate,
                                           "lo": low, "hi": high}))
     return pd.concat(maps, ignore_index=True), pd.concat(profiles, ignore_index=True)
+
+
+def day_night_contrast(w):
+    """Is the Ts bias larger at night than by day? The difference is taken per simulation, so the
+    interval refers to the contrast itself and not to the nightside bias alone."""
+    rows = []
+    for subset in SUBSETS:
+        s = audit.load_truth(subset)
+        truth = s["truth"]["surface_temperature"].astype(float)
+        planets = s["meta"]["planet_id"].to_numpy()
+        gcms = s["meta"]["gcm_label"].to_numpy()
+        for folder in sorted(f for f in (audit.MODELS / subset).iterdir() if f.is_dir()):
+            path = audit.point_prediction_file(folder)
+            if not path.exists():
+                continue
+            emu = audit.load_point_prediction(path, s)["surface_temperature"].astype(float)
+            contrast = m.night_minus_day(emu - truth, w)
+            for gcm in ("all", *sorted(set(gcms))):
+                keep = np.ones(len(gcms), bool) if gcm == "all" else gcms == gcm
+                estimate, low, high, _ = m.cluster_bootstrap(
+                    np.mean, planets[keep], contrast[keep], n_boot=audit.N_BOOT)
+                rows.append({"subset": subset, "method": folder.name, "gcm": gcm,
+                             "n_simulations": int(keep.sum()),
+                             "n_planets": len(np.unique(planets[keep])),
+                             "night_minus_day_K": float(estimate), "lo": float(low),
+                             "hi": float(high)})
+    return pd.DataFrame(rows)
 
 
 def example_maps(lat, lon):
@@ -161,6 +189,7 @@ def main():
     audit.save(example_maps(lat, lon), "example_maps.csv")
     audit.save(ensemble_coverage(w), "ensemble_coverage.csv")
     audit.save(released_rmse(), "released_rmse.csv")
+    audit.save(day_night_contrast(w), "day_night_contrast.csv")
 
 
 if __name__ == "__main__":

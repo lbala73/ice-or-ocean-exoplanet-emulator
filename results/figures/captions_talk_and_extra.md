@@ -22,7 +22,7 @@
 
 **talk/t2_open_ocean_scatter.** multi-partial test set. Open ocean = surface warmer than 271.35 K (a temperature proxy, not simulated sea ice).
 
-**talk/t3_where_too_warm.** multi-partial, all test planets; shading: 95 % planet bootstrap. Both GCMs pooled: for these three methods the night-side excess is clear on UM planets, but not on ExoCAM planets alone (see fig1_ts_bias_um / _exocam).
+**talk/t3_where_too_warm.** multi-partial, all test planets; shading: 95 % planet bootstrap. Both GCMs pooled. Night-minus-day bias (day_night_contrast.csv) is clearly positive on UM for all three methods, but on ExoCAM planets alone only for GPLFR.
 
 **talk/t4_snowball_scorecard.** multi-partial. Definitions: freezing point 271.35 or 273.15 K, and less than 1 % or 5 % open ocean. Few Snowball planets, mostly from one GCM: small differences between methods are not meaningful.
 

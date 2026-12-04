@@ -320,3 +320,12 @@ def test_expected_coverage_matches_simulated_perfect_ensemble(level):
     rng = np.random.default_rng(2)
     inside = m.inside_central_interval(rng.random((16, 100_000)), rng.random(100_000), level)
     assert inside.mean() == pytest.approx(m.expected_interval_coverage(16, level), abs=0.005)
+
+
+def test_night_minus_day_on_a_two_hemisphere_error():
+    w = np.cos(np.deg2rad(np.linspace(-87, 87, 32)))
+    error = np.full((32, 64), 5.0)
+    error[:, m.DAYSIDE] = 2.0
+    assert np.isclose(m.night_minus_day(error, w), 3.0)
+    # A uniform bias, however large, has no day-night contrast.
+    assert np.isclose(m.night_minus_day(np.full((32, 64), 7.0), w), 0.0)

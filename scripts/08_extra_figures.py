@@ -154,16 +154,23 @@ def talk_where_warm():
     top = ax.get_ylim()[1]
     for x, text in ((-135, "NIGHT"), (0, "DAY"), (135, "NIGHT")):
         ax.text(x, top * 0.9, text, ha="center", color=MUTED)
+    # The ExoCAM / UM wording below is fixed text, so check it still matches the table.
+    c = read("day_night_contrast.csv")
+    c = c[(c["subset"] == MAIN) & c["method"].isin(["gplfr", "ppca_icm", "pca_mlp"])]
+    clear = c[c["lo"] > 0]
+    assert set(clear.loc[clear["gcm"] == "um", "method"]) == {"gplfr", "ppca_icm", "pca_mlp"}
+    assert set(clear.loc[clear["gcm"] == "exocam", "method"]) == {"gplfr"}
     fig.legend(loc="outside lower center", ncols=3, title_fontsize=12,
-               title="Shading: 95 % interval; both climate models pooled "
-                     "(night excess clear on UM, not on ExoCAM)")
+               title="Shading: 95 % interval; both climate models pooled\n"
+                     "Night more warm-biased than day: clear on UM for all three; "
+                     "on ExoCAM only for GPLFR")
     heading(fig, "Where on the planet are emulators too warm?",
             "Average temperature error against longitude on tidally locked planets, which keep "
             "one face to their star.")
     save(fig, TALK, "t3_where_too_warm",
-         "multi-partial, all test planets; shading: 95 % planet bootstrap. Both GCMs pooled: for "
-         "these three methods the night-side excess is clear on UM planets,\nbut not on ExoCAM "
-         "planets alone (see fig1_ts_bias_um / _exocam).")
+         "multi-partial, all test planets; shading: 95 % planet bootstrap. Both GCMs pooled. "
+         "Night-minus-day bias (day_night_contrast.csv) is clearly positive on UM for all three "
+         "methods,\nbut on ExoCAM planets alone only for GPLFR.")
 
 
 def talk_snowball_scorecard():
@@ -222,11 +229,11 @@ def talk_accuracy_vs_physics():
     ax.set_ylim(0.38, 45)
     ax.set_yticks([0.5, 1, 2, 5, 10, 20], ["0.5", "1", "2", "5", "10", "20"])
     ax.set_xlabel("temperature map error, RMSE (K)  — further left is more accurate")
-    ax.set_ylabel("energy imbalance (W m$^{-2}$)\nlower is more physical")
+    ax.set_ylabel("energy imbalance (W m$^{-2}$)\ninside grey band = like the climate models")
     ax.legend(loc="upper left", title="Colour: kind of output (not a proven cause)")
     heading(fig, "Is an accurate temperature map also physically consistent?",
             "A settled climate absorbs about as much starlight as it emits as heat. "
-            "A large mismatch is a physics error.")
+            "These emulators are not forced to keep the two in balance.")
     save(fig, TALK, "t5_accuracy_vs_physics",
          "multi-partial. Temperature error: released seed-0 RMSE. Imbalance: mean |absorbed − "
          "emitted|. Grouping describes the output format; it does not prove the cause.")

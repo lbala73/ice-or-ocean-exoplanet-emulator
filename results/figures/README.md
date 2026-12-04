@@ -24,7 +24,7 @@ Suggested order. Each answers one question.
 |---|---|---|---|
 | `t1_example_maps` | What the data and the errors look like | Examples were chosen by a fixed rule | That three planets show typical behaviour of every emulator |
 | `t2_open_ocean_scatter` | Planet-by-planet skill | Most points cluster near the diagonal for the better emulators, with some large misses | That open ocean means simulated sea-ice cover |
-| `t3_where_too_warm` | Warm bias is larger at night | True for the pooled test set | That it holds for both climate models; for these methods it does not hold clearly on ExoCAM |
+| `t3_where_too_warm` | Warm bias is larger at night | True pooled, and on UM for all three methods | That it holds on ExoCAM for all three; there it is clear only for GPLFR |
 | `t4_snowball_scorecard` | Frozen worlds are partly missed | Counts depend on the definition | That one good emulator beats another by a planet or two |
 | `t5_accuracy_vs_physics` | Map accuracy and energy balance are different things | Direct-field neural networks show much larger imbalance here | That the network design is proven to be the cause |
 | `t6_error_bars` | PPCA-ICM ranges are too narrow; GPLFR is much better, with some shortfall for open ocean | PPCA-ICM is clearly overconfident at the wider ranges; GPLFR temperature coverage is consistent with a perfect 64-sample ensemble; GPLFR open ocean falls below it at the 90 % range | That GPLFR is proven well calibrated, or why the open-ocean shortfall happens (bias and too little spread are not separated) |
