@@ -75,14 +75,14 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 
 **Predictions** (`../ThousandWorlds/results/models/<subset>/<method>/`)
 - Keys `predictions` `(M, planets, fields, 32, 64)`, `simulation_id`, `field_names` (public names). IDs match test order in every file present.
-- Files: `predictions.npz`, `predictions_shared_planets.npz`. GPLFR has `M = 64` there, plus `predictions_mean.npz` and `predictions_shared_planets_mean.npz` (`M = 1`).
+- Files: `predictions.npz`, `predictions_shared_planets.npz`. Probabilistic methods (`GPLFR`, `PPCA-ICM`) have `M = 64` there, plus `predictions_mean.npz` and `predictions_shared_planets_mean.npz` (`M = 1`).
 - Present: all 11 methods on `multi-partial` and `multi-complete`; the 9 deterministic ones on `single-complete`.
 - Full 64-sample files exist upstream only for GPLFR `multi-partial`. For PPCA-ICM (both multi subsets) and GPLFR `multi-complete`, only `_mean` files are upstream; their samples are `Ts`/`ASR`/`OLR` cuts in `data/` (fetched by `scripts/00_fetch_archive.py`, checksum and RMSE verified).
 - Not downloaded: GPLFR and PPCA-ICM on `single-complete`. Do not run a bare `tw.download_baselines()`; pass `archives=[...]`.
 
-**GPLFR:** the main comparison uses the `_mean` files, like the deterministic baselines and upstream point metrics. As a secondary check, use the 64 samples for expected `f_open`, regime probabilities and `<Ts^4>`-based quantities (these are nonlinear, so the two differ).
+**Probabilistic methods (`GPLFR`, `PPCA-ICM`):** the main comparison uses the `_mean` files, like the deterministic baselines and upstream point metrics. As a secondary check, use the 64 samples for expected `f_open`, regime probabilities and `<Ts^4>`-based quantities (these are nonlinear, so the two differ).
 
-**GPLFR `_mean` files** are the model's separately computed mean prediction (`mean_only=True` in `gplfr.py`), not the average of the 64 samples; the two differ.
+**`_mean` files** are each model's separately computed predictive mean (e.g. `mean_only=True` in `gplfr.py`), not the average of the 64 samples; the two differ.
 
 **Unphysical values:** several emulators predict negative ASR in some grid cells. Do not clip silently; report it under D3.
 
@@ -95,3 +95,5 @@ Each test row is a simulation. In the multi subsets, 32 (`multi-partial`) and 31
 **Downloading missing archives:** no temporary `.tar.gz` may be left behind. Prefer streaming the archive without saving it. If `hf_hub_download` is used, delete that archive from `%USERPROFILE%\.cache\huggingface\hub\` (the snapshot entry and any blob it points to) once its checks pass, and delete any temporary full sample file after slicing. Remove only files that the run itself created, and report free disk space before and after.
 
 **Loading predictions (Step 4):** assert that values are finite wherever `field_mask_test` is true.
+
+**Git commits:** Never add `Co-Authored-By:` trailers (or any AI co-author attribution) to commit messages; commits must list only the repository author. A local `.git/hooks/commit-msg` hook also strips Claude/Anthropic `Co-Authored-By:` lines automatically.

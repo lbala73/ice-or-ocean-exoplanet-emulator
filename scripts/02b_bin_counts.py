@@ -16,7 +16,7 @@ from metrics import global_mean  # noqa: E402
 
 DATA = PROJECT.parent / "ThousandWorlds" / "dataset"
 
-# Edges fixed in CLAUDE.md. Ts is open-ended; the S0 edges span the test range.
+# Edges fixed in METHODS.md. Ts is open-ended; the S0 edges span the test range.
 BINS = {
     "Ts_mean_K": [-np.inf, 220, 250, 280, np.inf],
     "S0_Wm2": [500, 800, 1100, 1500],

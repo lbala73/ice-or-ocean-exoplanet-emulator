@@ -1,6 +1,6 @@
 """Step 2: audit the TRUE GCM simulations (no emulators). Writes CSVs to results/tables.
 
-  1. Gate A: how many test planets are Snowball / Eyeball / Ice-Free, using the rule in CLAUDE.md.
+  1. Gate A: how many test planets are Snowball / Eyeball / Ice-Free, using the rule in METHODS.md.
   2. TOA imbalance floor: how far from energy balance (<ASR> - <OLR> = 0) the GCMs themselves are.
 
 f_open is a surface-temperature threshold proxy; the benchmark has no sea-ice variable.

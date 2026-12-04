@@ -30,7 +30,7 @@ TF_PRIMARY, TF_FRESH = 271.35, 273.15
 CUTOFF = 0.01
 MIN_N = 10
 N_BOOT = 10_000
-BINS = {"Ts_true": [-np.inf, 220, 250, 280, np.inf], "S0": [500, 800, 1100, 1500]}  # CLAUDE.md
+BINS = {"Ts_true": [-np.inf, 220, 250, 280, np.inf], "S0": [500, 800, 1100, 1500]}  # METHODS.md
 FIELDS = ("surface_temperature", "asr", "olr")
 
 
@@ -168,7 +168,7 @@ def t21_reference(subset, s, w):
 # --- Summaries --------------------------------------------------------------------------
 
 def gcm_groups(table):
-    """Pooled first, then each GCM (CLAUDE.md: report per GCM as well as pooled)."""
+    """Pooled first, then each GCM (METHODS.md: report per GCM as well as pooled)."""
     yield "all", table
     for gcm in sorted(table["gcm"].unique()):
         yield gcm, table[table["gcm"] == gcm]
