@@ -111,6 +111,7 @@ Checked against the publisher page or search result unless marked otherwise.
 - **Greenhouse effect:** Raval & Ramanathan (1989), Nature 342, 758-761, doi:10.1038/342758a0.
 - **Eyeball climate:** Pierrehumbert (2011), ApJL 726, L8, doi:10.1088/2041-8205/726/1/L8.
 - **Constraints in neural emulators:** Beucler et al. (2021), Phys. Rev. Lett. 126, 098302, doi:10.1103/PhysRevLett.126.098302. It shows that unconstrained networks can violate conservation laws; it does not show that linear-basis models preserve them.
-- **Colour maps:** Crameri et al. (2020), Nature Communications, doi:10.1038/s41467-020-19160-7.
-
-**Verify before submitting (not yet checked):** the title and article number of Crameri et al.; Wilson (1927) for the score interval; Field & Welsh (2007) or Cameron et al. (2008) for the cluster bootstrap; Okabe & Ito for the line colours.
+- **Colour maps:** Crameri, F., Shephard, G. E., & Heron, P. J. (2020), *The misuse of colour in science communication*, Nature Communications 11, 5444, doi:10.1038/s41467-020-19160-7.
+- **Line colours (Okabe–Ito palette):** Okabe, M., & Ito, K. (2002/2008), *Color Universal Design (CUD): How to make figures and presentations that are friendly to Colorblind people*, https://jfly.uni-koeln.de/color/.
+- **Wilson score interval:** Wilson, E. B. (1927), *Probable Inference, the Law of Succession, and Statistical Inference*, JASA 22(158), 209–212, doi:10.1080/01621459.1927.10502953.
+- **Cluster bootstrap:** Field, C. A., & Welsh, A. H. (2007), *Bootstrapping clustered data*, JRSS-B 69(3), 369–390, doi:10.1111/j.1467-9868.2007.00593.x; Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2008), *Bootstrap-Based Improvements for Inference with Clustered Errors*, Rev. Econ. Stat. 90(3), 414–427, doi:10.1162/rest.90.3.414.
