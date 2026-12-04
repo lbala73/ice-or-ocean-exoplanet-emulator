@@ -1,0 +1,9 @@
+# Versions used to produce the committed tables and figures (Python 3.14.5).
+# The benchmark package itself is installed separately from a pinned commit; see README.md.
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+matplotlib==3.11.2
+cmcrameri==2.0.2
+huggingface_hub==2.5.0
+pytest==9.2.0

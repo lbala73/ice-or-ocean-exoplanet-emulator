@@ -3,7 +3,11 @@
 results/figures/talk/         one question per slide, plain language, large text (16:9)
 results/figures/paper_extra/  information-dense figures for a paper or backup slides
 
-f_open is a surface-temperature threshold proxy; the benchmark has no sea-ice variable.
+Style, method names and colours are shared with 06_make_figures.py. Captions are written to
+results/figures/captions_talk_and_extra.md. f_open is a surface-temperature threshold proxy;
+the benchmark has no sea-ice variable.
+
+Run from the project folder (needs only the committed CSVs):  python scripts/08_extra_figures.py
 """
 
 import importlib.util
@@ -39,6 +43,7 @@ CAPTIONS = {}
 
 
 def save(fig, folder, name, caption):
+    """Save a figure as PNG and PDF and remember its caption."""
     CAPTIONS[f"{folder.name}/{name}"] = caption
     for suffix in ("png", "pdf"):
         fig.savefig(folder / f"{name}.{suffix}", bbox_inches="tight")
@@ -47,17 +52,20 @@ def save(fig, folder, name, caption):
 
 
 def heading(fig, question, explanation):
+    """Question and one-line explanation above the figure."""
     height = fig.get_figheight()
     fig.text(0.01, 1 + 0.50 / height, question, fontsize=20, fontweight="bold", va="bottom")
     fig.text(0.01, 1 + 0.15 / height, explanation, fontsize=13, color=MUTED, va="bottom")
 
 
 def talk_figure(*args, **kwargs):
+    """Slide-shaped figure."""
     kwargs.setdefault("figsize", SLIDE)
     return plt.subplots(*args, layout="constrained", **kwargs)
 
 
 def as_grid(frame, column):
+    """Long table with lat/lon columns -> (lon, lat, 2-D array)."""
     table = frame.pivot(index="lat", columns="lon", values=column)
     return table.columns.to_numpy(), table.index.to_numpy(), table.to_numpy()
 
@@ -67,6 +75,7 @@ def as_grid(frame, column):
 # =========================================================================================
 
 def talk_example_maps():
+    """t1: truth, emulator and difference for one planet of each regime."""
     d = read("example_maps.csv")
     regimes = ["Snowball", "Eyeball", "Ice-Free"]
     fig, axes = talk_figure(3, 3, figsize=(13.33, 8.8), subplot_kw={"projection": "mollweide"})
@@ -110,6 +119,7 @@ def talk_example_maps():
 
 
 def talk_open_ocean_scatter():
+    """t2: true against emulated open-ocean fraction."""
     d = read("audit_per_simulation.csv")
     d = d[d["subset"] == MAIN]
     methods = ("gplfr", "pca_mlp", "knn", "train_mean")
@@ -136,6 +146,7 @@ def talk_open_ocean_scatter():
 
 
 def talk_where_warm():
+    """t3: mean temperature error against longitude from the substellar point."""
     d = read("longitude_profile.csv")
     d = d[d["subset"] == MAIN]
     fig, ax = talk_figure(figsize=(13.33, 6.0))
@@ -174,6 +185,7 @@ def talk_where_warm():
 
 
 def talk_snowball_scorecard():
+    """t4: share of true Snowballs found, with the range over definitions."""
     d = read("gate_c_regime_counts.csv")
     d = d[(d["subset"] == MAIN) & (d["regime"] == "Snowball")].copy()
     d["found"] = 100 * d["n_correct"] / d["n_true"]
@@ -201,6 +213,7 @@ def talk_snowball_scorecard():
 
 
 def talk_accuracy_vs_physics():
+    """t5: released temperature RMSE against energy imbalance."""
     rmse = read("released_rmse.csv")
     d3 = read("d3_consistency.csv")
     d = rmse.merge(d3[d3["gcm"] == "all"], on=["subset", "method"])
@@ -240,6 +253,7 @@ def talk_accuracy_vs_physics():
 
 
 def talk_uncertainty():
+    """t6: coverage of the 64-sample ranges."""
     d = read("ensemble_coverage.csv")
     d = d[d["subset"] == MAIN]
     fig, axes = talk_figure(1, 2, figsize=(13.33, 6.0), sharex=True, sharey=True)
@@ -269,6 +283,7 @@ def talk_uncertainty():
 
 
 def talk_yardstick():
+    """t7: emulator error relative to UM-vs-ExoCAM disagreement."""
     d = read("d4_yardstick.csv")
     d = d[(d["prediction"] == "point") & (d["subset"] == MAIN)]
     methods = ("gplfr", "ppca_icm", "pca_mlp", "knn", "train_mean")
@@ -311,6 +326,7 @@ def talk_yardstick():
 # =========================================================================================
 
 def paper_error_maps(subset):
+    """p1: mean temperature-error map for every method."""
     d = read("map_mean_error.csv")
     d = d[d["subset"] == subset]
     limit = np.percentile(np.abs(d["mean_error_K"]), 99)
@@ -332,6 +348,7 @@ def paper_error_maps(subset):
 
 
 def paper_false_maps():
+    """p2: how often each grid cell is wrongly unfrozen or frozen."""
     d = read("map_mean_error.csv")
     d = d[d["subset"] == MAIN]
     methods = ("gplfr", "ppca_icm", "pca_mlp", "knn", "train_mean")
@@ -353,6 +370,7 @@ def paper_false_maps():
 
 
 def paper_bias_by_s0():
+    """p3: temperature bias by stellar-flux bin, pooled and per GCM."""
     d = read("d1_ts_bias.csv")
     d = d[d["binned_by"] == "S0"]
     bins = ["500 to 800", "800 to 1100", "1100 to 1500"]
@@ -388,6 +406,7 @@ def paper_bias_by_s0():
 
 
 def paper_confusion(subset):
+    """p4: true against emulated regime counts."""
     d = read("d2_confusion.csv")
     d = d[(d["subset"] == subset) & (d["gcm"] == "all")]
     order = ["Snowball", "Eyeball", "Ice-Free"]
@@ -415,6 +434,7 @@ def paper_confusion(subset):
 
 
 def paper_pairwise():
+    """p5: which method of each pair is better, from the paired comparisons."""
     d = read("paired_comparisons.csv")
     d = d[d["subset"] == MAIN].drop_duplicates(["quantity", "method_a", "method_b"])
     quantities = {"abs_Ts_bias_K": "|global Ts bias|", "abs_delta_f_open": "|Δ open ocean|",
@@ -448,6 +468,7 @@ def paper_pairwise():
 
 
 def paper_pairs():
+    """p6: GPLFR error against GCM disagreement, one point per planet."""
     d = read("d4_per_pair.csv")
     d = d[(d["method"] == "gplfr") & (d["prediction"] == "point")]
     quantities = {"Ts_global_K": ("global-mean Ts (K)", 1), "f_open_sea": ("open ocean (%)", 100),
@@ -480,6 +501,7 @@ def paper_pairs():
 
 
 def paper_coverage():
+    """p7: calibration for both subsets and four quantities."""
     d = read("ensemble_coverage.csv")
     quantities = ["global-mean Ts", "dayside Ts", "nightside Ts", "open-ocean fraction"]
     fig, axes = plt.subplots(2, 4, figsize=(13, 6.6), sharex=True, sharey=True, layout="constrained")

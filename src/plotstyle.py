@@ -2,7 +2,7 @@
 
 Follows the Copernicus (EGU journals) figure guidance: colour-vision-deficiency-safe colours,
 one sans-serif family (Segoe UI,
-Arial where it is not installed), symbols explained by a legend, captions kept outside the figure file,
+Arial where it is not installed, so figures redrawn elsewhere can look slightly different), symbols explained by a legend, captions kept outside the figure file,
 lower-case bracketed panel labels. Continuous colour maps are F. Crameri's Scientific colour
 maps (cmcrameri; cite Crameri et al. 2020). Line colours are the Okabe-Ito set.
 """
@@ -35,6 +35,7 @@ BASE = {"font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "Arial", "H
 
 
 def apply():
+    """Set the shared Matplotlib defaults."""
     plt.rcParams.update(BASE)
 
 
@@ -45,6 +46,7 @@ def line_key(label, color=INK, **kwargs):
 
 
 def marker_key(label, marker="o", color=INK, filled=True, size=6):
+    """A legend entry showing a marker only."""
     return Line2D([], [], color=color, marker=marker, linestyle="none", markersize=size,
                   markerfacecolor=color if filled else "white", label=label)
 
@@ -56,6 +58,7 @@ def add_to_legend(ax, extra, **kwargs):
 
 
 def panel_labels(axes):
+    """Prefix panel titles with (a), (b), ... as Copernicus journals ask."""
     for i, ax in enumerate(axes):
         title = ax.get_title(loc="left")
         ax.set_title(f"({chr(97 + i)}) {title}", loc="left")

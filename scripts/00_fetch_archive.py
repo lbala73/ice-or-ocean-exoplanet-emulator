@@ -1,6 +1,6 @@
 """Fetch one missing baseline archive without keeping the archive or the full 3D samples.
 
-Usage:  .venv\\Scripts\\python.exe scripts\\00_fetch_archive.py multi-partial ppca_icm
+Usage:  python scripts/00_fetch_archive.py <subset> <gplfr|ppca_icm>
 
 The .tar.gz is read as it downloads and is never saved (nothing goes to the Hugging Face
 cache). Kept:

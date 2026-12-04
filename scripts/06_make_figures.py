@@ -10,6 +10,9 @@ Writes PNG (slides) and PDF (poster/print) files to results/figures:
 
 Only the two multi-GCM subsets are shown. Intervals are 95 % bootstrap intervals over
 planets; they do not include training-seed variability (one seed is released).
+Captions are written to results/figures/captions_core.md.
+
+Run from the project folder (needs only the committed CSVs):  python scripts/06_make_figures.py
 f_open is a surface-temperature threshold proxy; the benchmark has no sea-ice variable.
 """
 
@@ -50,6 +53,7 @@ def read(name):
 
 
 def finish(fig, name, caption):
+    """Save a figure as PNG and PDF and remember its caption."""
     CAPTIONS[name] = caption
     for suffix in ("png", "pdf"):
         fig.savefig(FIGURES / f"{name}.{suffix}", bbox_inches="tight")
@@ -66,6 +70,7 @@ def dots(ax, y, value, low, high, color, marker, filled=True, label=None):
 
 
 def method_axis(ax, labels=True):
+    """Y axis listing the methods, in the same order in every figure."""
     ax.set_yticks(range(len(METHODS)), METHODS.values() if labels else [""] * len(METHODS))
     ax.set_ylim(len(METHODS) - 0.5, -0.5)  # first method at the top
     ax.grid(axis="y", visible=False)
@@ -74,6 +79,7 @@ def method_axis(ax, labels=True):
 # --- Figure 1: D1 temperature bias ------------------------------------------------------
 
 def figure1(gcm="all"):
+    """D1: bias by true-temperature bin (top row) and by hemisphere (bottom row)."""
     d = read("d1_ts_bias.csv")
     d = d[d["gcm"] == gcm]
     bins = ["-inf to 220", "220 to 250", "250 to 280", "280 to inf"]
@@ -151,6 +157,7 @@ def figure1(gcm="all"):
 # --- Figure 2: D2 open ocean ------------------------------------------------------------
 
 def figure2():
+    """D2: net open-ocean change, its split by GCM, and the two errors that make it up."""
     d = read("gate_c_f_open_bias.csv")
     y = np.arange(len(METHODS))
     fig, axes = plt.subplots(2, 3, figsize=(12.5, 8.6), sharey=True, layout="constrained")
@@ -212,6 +219,7 @@ def figure2():
 # --- Figure 3: D3 radiation consistency --------------------------------------------------
 
 def figure3():
+    """D3: size of the energy imbalance and of the negative absorbed starlight."""
     d = read("d3_consistency.csv")
     d = d[d["gcm"] == "all"]
     floor = read("truth_toa_imbalance.csv")
@@ -255,6 +263,7 @@ def figure3():
 # --- Figure 4: D4 yardstick --------------------------------------------------------------
 
 def figure4():
+    """D4: mean- and median-based error ratios for every method and quantity."""
     d = read("d4_yardstick.csv")
     d = d[d["prediction"] == "point"]
     quantities = {"Ts_global_K": "global-mean Ts", "f_open_sea": "open ocean, 271.35 K",

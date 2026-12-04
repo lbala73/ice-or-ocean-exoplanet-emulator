@@ -8,7 +8,7 @@ It answers these questions about the ThousandWorlds benchmark:
   5. Which machine-learning predictions are on disk, and do they line up with the truth?
 
 Run from the project folder:
-    .venv\\Scripts\\python.exe scripts\\01_inspect_data.py
+    python scripts/01_inspect_data.py
 """
 
 import dataclasses
